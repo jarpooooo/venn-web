@@ -63,7 +63,8 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
+        // W08: 6-digit code page, not the starter kit's link page.
+        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('account/verify', [
             'status' => $request->session()->get('status'),
         ]));
 

@@ -1,25 +1,25 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { OTPInput, type SlotProps } from 'input-otp';
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { PrimaryButton } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { DEMO_USER, readSession, VALID_CODE } from '@/lib/mock-auth';
+import { api, isApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-const RESEND_SECONDS = 30;
+// Server allows 1 resend per minute.
+const RESEND_SECONDS = 60;
 
-/** W08 Verify email + W08b wrong code. */
+/** W08 Verify email + W08b wrong code. Real: /api/v1/auth/verify-email. */
 export default function Verify() {
-    const [email, setEmail] = useState(DEMO_USER.email);
+    const { auth } = usePage<{ auth: { user: { email: string } | null } }>()
+        .props;
+    const email = auth.user?.email ?? 'your email';
     const [code, setCode] = useState('');
     const [wrong, setWrong] = useState(false);
+    const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const [cooldown, setCooldown] = useState(0);
-
-    useEffect(() => {
-        setEmail(readSession()?.email ?? DEMO_USER.email);
-    }, []);
 
     useEffect(() => {
         if (cooldown <= 0) {
@@ -37,17 +37,23 @@ export default function Verify() {
         }
 
         setLoading(true);
-        window.setTimeout(() => {
-            setLoading(false);
+        api('POST', 'auth/verify-email', { code: value })
+            .then(() => router.visit('/workspace'))
+            .catch((e: unknown) => {
+                if (isApiError(e) && e.status === 401) {
+                    router.visit('/signup');
 
-            if (value !== VALID_CODE) {
+                    return;
+                }
+
                 setWrong(true);
-
-                return;
-            }
-
-            router.visit('/workspace');
-        }, 500);
+                setMessage(
+                    isApiError(e)
+                        ? (e.errors.code?.[0] ?? e.message)
+                        : 'Something went wrong. Try again.',
+                );
+            })
+            .finally(() => setLoading(false));
     };
 
     const submit = (e: FormEvent) => {
@@ -59,7 +65,15 @@ export default function Verify() {
         setCode('');
         setWrong(false);
         setCooldown(RESEND_SECONDS);
-        toast.success(`New code sent to ${email}`);
+        api('POST', 'auth/resend-code')
+            .then(() => toast.success(`New code sent to ${email}`))
+            .catch((e: unknown) =>
+                toast.error(
+                    isApiError(e) && e.status === 429
+                        ? 'Wait a minute before asking for a new code.'
+                        : 'Could not send a new code. Try again.',
+                ),
+            );
     };
 
     return (
@@ -99,7 +113,7 @@ export default function Verify() {
                         role="alert"
                         className="mt-3 text-center text-caption text-danger"
                     >
-                        Wrong or expired code. Send a new one below.
+                        {message || 'That code is wrong.'}
                     </p>
                 )}
 

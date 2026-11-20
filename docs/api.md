@@ -14,57 +14,57 @@ Mostly mock API. Endpoints return fake data from `app/Support/Mock.php` (marked 
 
 ## Endpoints
 
-| Method | Path | Auth |
-|---|---|---|
-| POST | `/api/v1/auth/logout` | yes |
-| POST | `/api/v1/auth/verify-email` | yes |
-| POST | `/api/v1/auth/resend-code` | yes (1/min) |
-| GET | `/api/v1/auth/github/redirect` | no |
-| GET | `/api/v1/auth/github/callback` | no |
-| GET | `/api/v1/me` | yes |
-| GET | `/api/v1/workspaces` | yes |
-| POST | `/api/v1/workspaces` | yes |
-| GET | `/api/v1/workspaces/{id}` | yes |
-| PATCH | `/api/v1/workspaces/{id}` | yes |
-| GET | `/api/v1/projects?search=&status=` | yes |
-| POST | `/api/v1/projects` | yes |
-| GET | `/api/v1/projects/{id}` | yes |
-| PATCH | `/api/v1/projects/{id}` | yes |
-| DELETE | `/api/v1/projects/{id}` | yes |
-| GET | `/api/v1/projects/{id}/overview` | yes |
-| GET | `/api/v1/github/repos?search=` | yes |
-| GET | `/api/v1/github/repos/{owner}/{repo}/branches` | yes |
-| GET | `/api/v1/deployments` | yes |
-| GET | `/api/v1/projects/{id}/deployments` | yes |
-| POST | `/api/v1/projects/{id}/deployments` | yes |
-| GET | `/api/v1/deployments/{id}` | yes |
-| GET | `/api/v1/deployments/{id}/logs?level=error` | yes |
-| POST | `/api/v1/deployments/{id}/rollback` | yes |
-| GET | `/api/v1/projects/{id}/checks?range=24h` | yes |
-| POST | `/api/v1/projects/{id}/checks/run` | yes |
-| GET | `/api/v1/projects/{id}/metrics?range=24h` | yes |
-| GET | `/api/v1/runtimes` | yes |
-| GET | `/api/v1/incidents?status=open` | yes |
-| GET | `/api/v1/incidents/{id}` | yes |
-| POST | `/api/v1/incidents/{id}/acknowledge` | yes |
-| POST | `/api/v1/incidents/{id}/resolve` | yes |
-| GET | `/api/v1/alert-rules` | yes |
-| PUT | `/api/v1/alert-rules` | yes |
-| GET | `/api/v1/notification-settings` | yes |
-| PUT | `/api/v1/notification-settings` | yes |
-| GET | `/api/v1/settings/account` | yes |
-| PATCH | `/api/v1/settings/account` | yes |
-| GET | `/api/v1/health` | no |
+| Method | Path                                           | Auth        |
+| ------ | ---------------------------------------------- | ----------- |
+| POST   | `/api/v1/auth/logout`                          | yes         |
+| POST   | `/api/v1/auth/verify-email`                    | yes         |
+| POST   | `/api/v1/auth/resend-code`                     | yes (1/min) |
+| GET    | `/api/v1/auth/github/redirect`                 | no          |
+| GET    | `/api/v1/auth/github/callback`                 | no          |
+| GET    | `/api/v1/me`                                   | yes         |
+| GET    | `/api/v1/workspaces`                           | yes         |
+| POST   | `/api/v1/workspaces`                           | yes         |
+| GET    | `/api/v1/workspaces/{id}`                      | yes         |
+| PATCH  | `/api/v1/workspaces/{id}`                      | yes         |
+| GET    | `/api/v1/projects?search=&status=`             | yes         |
+| POST   | `/api/v1/projects`                             | yes         |
+| GET    | `/api/v1/projects/{id}`                        | yes         |
+| PATCH  | `/api/v1/projects/{id}`                        | yes         |
+| DELETE | `/api/v1/projects/{id}`                        | yes         |
+| GET    | `/api/v1/projects/{id}/overview`               | yes         |
+| GET    | `/api/v1/github/repos?search=`                 | yes         |
+| GET    | `/api/v1/github/repos/{owner}/{repo}/branches` | yes         |
+| GET    | `/api/v1/deployments`                          | yes         |
+| GET    | `/api/v1/projects/{id}/deployments`            | yes         |
+| POST   | `/api/v1/projects/{id}/deployments`            | yes         |
+| GET    | `/api/v1/deployments/{id}`                     | yes         |
+| GET    | `/api/v1/deployments/{id}/logs?level=error`    | yes         |
+| POST   | `/api/v1/deployments/{id}/rollback`            | yes         |
+| GET    | `/api/v1/projects/{id}/checks?range=24h`       | yes         |
+| POST   | `/api/v1/projects/{id}/checks/run`             | yes         |
+| GET    | `/api/v1/projects/{id}/metrics?range=24h`      | yes         |
+| GET    | `/api/v1/runtimes`                             | yes         |
+| GET    | `/api/v1/incidents?status=open`                | yes         |
+| GET    | `/api/v1/incidents/{id}`                       | yes         |
+| POST   | `/api/v1/incidents/{id}/acknowledge`           | yes         |
+| POST   | `/api/v1/incidents/{id}/resolve`               | yes         |
+| GET    | `/api/v1/alert-rules`                          | yes         |
+| PUT    | `/api/v1/alert-rules`                          | yes         |
+| GET    | `/api/v1/notification-settings`                | yes         |
+| PUT    | `/api/v1/notification-settings`                | yes         |
+| GET    | `/api/v1/settings/account`                     | yes         |
+| PATCH  | `/api/v1/settings/account`                     | yes         |
+| GET    | `/api/v1/health`                               | no          |
 
 ## Auth
 
 Register, login and password reset are **Fortify** web routes, not part of `/api/v1`:
 
-| Method | Path | Body |
-|---|---|---|
-| POST | `/register` | `name`, `email`, `password`, `password_confirmation` |
-| POST | `/login` | `email`, `password`, `remember?` |
-| POST | `/logout` | (or use `POST /api/v1/auth/logout`) |
+| Method | Path        | Body                                                 |
+| ------ | ----------- | ---------------------------------------------------- |
+| POST   | `/register` | `name`, `email`, `password`, `password_confirmation` |
+| POST   | `/login`    | `email`, `password`, `remember?`                     |
+| POST   | `/logout`   | (or use `POST /api/v1/auth/logout`)                  |
 
 On register, inside one DB transaction Venn creates the user, a personal workspace (`type=personal`, `name` = user name, unique `slug`) and default notification settings (`in_app=true`, `email=true`). Then Fortify fires `Registered`, which mails a 6-digit code (valid 10 minutes). Only the code's hash is stored. The code never appears in an API response.
 

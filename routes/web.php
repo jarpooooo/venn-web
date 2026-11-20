@@ -10,7 +10,7 @@ Route::inertia('/contact', 'site/contact')->name('contact');
 // Akun (mock frontend, belum pakai Fortify)
 Route::inertia('/signin', 'account/signin')->name('account.signin');
 Route::inertia('/signup', 'account/signup')->name('account.signup');
-Route::inertia('/verify', 'account/verify')->name('account.verify');
+Route::redirect('/verify', '/email/verify')->name('account.verify');
 Route::inertia('/workspace', 'account/workspace')->name('account.workspace');
 Route::inertia('/start', 'account/start')->name('account.start');
 

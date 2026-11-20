@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import {
     GithubButton,
@@ -12,17 +12,28 @@ import { DEMO_USER, isEmail, writeSession } from '@/lib/mock-auth';
 
 type Errors = Partial<Record<'name' | 'email' | 'password', string>>;
 
-/** W07 Sign up. */
+/** W07 Sign up. Posts to Fortify /register, which mails a 6-digit code. */
 export default function SignUp() {
-    const [values, setValues] = useState({ name: '', email: '', password: '' });
-    const [errors, setErrors] = useState<Errors>({});
-    const [loading, setLoading] = useState(false);
+    const form = useForm({
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+    });
+    const values = form.data;
+    const [clientErrors, setClientErrors] = useState<Errors>({});
+    const errors: Errors = {
+        name: clientErrors.name ?? form.errors.name,
+        email: clientErrors.email ?? form.errors.email,
+        password: clientErrors.password ?? form.errors.password,
+    };
 
     const set =
-        (k: keyof typeof values) =>
+        (k: 'name' | 'email' | 'password') =>
         (e: React.ChangeEvent<HTMLInputElement>) => {
-            setValues((v) => ({ ...v, [k]: e.target.value }));
-            setErrors((x) => ({ ...x, [k]: undefined }));
+            form.setData(k, e.target.value);
+            form.clearErrors(k);
+            setClientErrors((x) => ({ ...x, [k]: undefined }));
         };
 
     const submit = (e: FormEvent) => {
@@ -35,31 +46,28 @@ export default function SignUp() {
 
         if (!isEmail(values.email)) {
             next.email = 'Enter a valid email address.';
-        } else if (values.email.trim().toLowerCase() === DEMO_USER.email) {
-            next.email =
-                'An account with this email already exists. Sign in instead.';
         }
 
         if (values.password.length < 8) {
             next.password = 'Use at least 8 characters.';
         }
 
-        setErrors(next);
+        setClientErrors(next);
 
         if (Object.keys(next).length > 0) {
             return;
         }
 
-        setLoading(true);
-        window.setTimeout(() => {
-            writeSession({
-                name: values.name.trim(),
-                email: values.email.trim().toLowerCase(),
-                password: values.password,
-            });
-            router.visit('/verify');
-        }, 500);
+        // Fortify needs a confirmation field; the W07 design has one password box.
+        form.transform((d) => ({
+            ...d,
+            email: d.email.trim().toLowerCase(),
+            password_confirmation: d.password,
+        }));
+        // Fortify redirects: /dashboard -> not verified -> /email/verify (W08).
+        form.post('/register');
     };
+    const loading = form.processing;
 
     return (
         <VennAuthLayout
