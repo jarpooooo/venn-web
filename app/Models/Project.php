@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Project extends Model
+{
+    use HasPublicId, SoftDeletes;
+
+    protected static string $publicIdPrefix = 'prj_';
+
+    protected $fillable = [
+        'workspace_id', 'source', 'name', 'url', 'interval_minutes', 'status',
+        'repo_full_name', 'branch', 'environment', 'vercel_project_id',
+        'alert_failed_checks', 'last_check_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'interval_minutes' => 'integer',
+            'alert_failed_checks' => 'integer',
+            'last_check_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Workspace, $this> */
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
+    }
+
+    /** @return HasMany<Check, $this> */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(Check::class);
+    }
+
+    /** @return HasMany<Incident, $this> */
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
+
+    /** @return HasMany<Deployment, $this> */
+    public function deployments(): HasMany
+    {
+        return $this->hasMany(Deployment::class);
+    }
+
+    /** @return HasOne<Deployment, $this> */
+    public function latestDeployment(): HasOne
+    {
+        return $this->hasOne(Deployment::class)->latestOfMany('started_at');
+    }
+}
