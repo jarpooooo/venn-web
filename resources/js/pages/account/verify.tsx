@@ -111,12 +111,8 @@ export default function Verify({
     };
 
     const changeEmail = () => {
-        // Sign out of the unverified account, then start over.
-        router.post(
-            '/logout',
-            {},
-            { onSuccess: () => router.visit('/register') },
-        );
+        // Sign out of the unverified account; Fortify sends them to the website.
+        router.post('/logout');
     };
 
     if (failed) {
