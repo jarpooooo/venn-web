@@ -15,8 +15,7 @@ class ConsoleSettingsController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $workspace = $user->workspaces()->withCount('projects')
-            ->orderByRaw("type = 'personal' desc")->oldest('id')->first();
+        $workspace = $user->currentWorkspace()?->loadCount('projects');
 
         return Inertia::render('console/settings-workspace', [
             'workspace' => $workspace ? [

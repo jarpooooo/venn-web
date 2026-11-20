@@ -19,6 +19,7 @@ export function ConfirmDeleteDialog({
     action,
     onConfirm,
     error,
+    withPassword = false,
 }: {
     open: boolean;
     onOpenChange: (v: boolean) => void;
@@ -27,17 +28,24 @@ export function ConfirmDeleteDialog({
     /** What the user must type, e.g. the project name or email. */
     confirmText: string;
     action: string;
-    onConfirm: () => Promise<unknown> | void;
+    /** Receives the password when `withPassword` is set (W23c). */
+    onConfirm: (password: string) => Promise<unknown> | void;
     error?: string;
+    /** Also ask for the current password (account deletion). */
+    withPassword?: boolean;
 }) {
     const [typed, setTyped] = useState('');
+    const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
-    const ok = typed.trim().toLowerCase() === confirmText.toLowerCase();
+    const ok =
+        typed.trim().toLowerCase() === confirmText.toLowerCase() &&
+        (!withPassword || password.length > 0);
 
     const close = (v: boolean) => {
         if (!busy) {
             onOpenChange(v);
             setTyped('');
+            setPassword('');
         }
     };
 
@@ -49,7 +57,7 @@ export function ConfirmDeleteDialog({
         setBusy(true);
 
         try {
-            await onConfirm();
+            await onConfirm(password);
         } finally {
             setBusy(false);
         }
@@ -83,6 +91,25 @@ export function ConfirmDeleteDialog({
                         onChange={(e) => setTyped(e.target.value)}
                         className="mt-2 h-10 w-full rounded-field border border-line-strong bg-surface px-3 text-body focus:ring-2 focus:ring-ring focus:outline-none"
                     />
+                    {withPassword && (
+                        <>
+                            <label
+                                htmlFor="confirm-password"
+                                className="mt-4 block text-caption font-medium text-text-body"
+                            >
+                                Your password
+                            </label>
+                            <input
+                                id="confirm-password"
+                                type="password"
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                aria-invalid={!!error}
+                                className="mt-2 h-10 w-full rounded-field border border-line-strong bg-surface px-3 text-body focus:ring-2 focus:ring-ring focus:outline-none"
+                            />
+                        </>
+                    )}
                     {error && (
                         <p
                             role="alert"

@@ -151,8 +151,8 @@ export const projectSource: Record<
     string,
     { repo: string | null; branch: string | null }
 > = {
-    'invoice-desk': { repo: 'fajar-dev/invoice-desk', branch: 'main' },
-    'meetup-planner': { repo: 'fajar-dev/meetup-planner', branch: 'main' },
-    'recipe-box': { repo: 'fajar-dev/recipe-box', branch: 'main' },
-    'catatan-harian': { repo: 'fajar-dev/catatan-harian', branch: 'main' },
+    'invoice-desk': { repo: 'venn-demo/invoice-desk', branch: 'main' },
+    'meetup-planner': { repo: 'venn-demo/meetup-planner', branch: 'main' },
+    'recipe-box': { repo: 'venn-demo/recipe-box', branch: 'main' },
+    'catatan-harian': { repo: 'venn-demo/catatan-harian', branch: 'main' },
 };

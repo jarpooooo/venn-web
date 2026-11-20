@@ -28,12 +28,29 @@ class UpdateAccountRequest extends FormRequest
                 'required', 'string', 'email', 'max:255',
                 Rule::unique('users', 'email')->ignore($this->user()?->id),
             ],
+            // Changing the sign-in email needs the current password (A3).
+            'current_password' => [
+                Rule::requiredIf(fn () => $this->changesEmail()),
+                'nullable',
+                'string',
+                'current_password:web',
+            ],
         ];
     }
 
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['email.unique' => 'Another account already uses that email.'];
+        return [
+            'email.unique' => 'Another account already uses that email.',
+            'current_password.required' => 'Enter your password to change your email.',
+            'current_password.current_password' => 'That password is wrong.',
+        ];
+    }
+
+    private function changesEmail(): bool
+    {
+        return is_string($this->input('email'))
+            && strtolower(trim($this->input('email'))) !== strtolower((string) $this->user()?->email);
     }
 }

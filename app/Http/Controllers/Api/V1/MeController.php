@@ -14,8 +14,7 @@ class MeController extends ApiController
         /** @var User $user */
         $user = $request->user();
 
-        // Current workspace: personal first, else oldest. TODO: store choice in session.
-        $workspace = $user->workspaces()->orderByRaw("type = 'personal' desc")->oldest('id')->first();
+        $workspace = $user->currentWorkspace();
 
         return $this->ok([
             'user' => self::userPayload($user),

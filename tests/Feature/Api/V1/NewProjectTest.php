@@ -57,7 +57,8 @@ it('lets unverified users monitor a URL', function () {
 });
 
 it('renders the phase 2 pages', function (string $url, string $component) {
-    $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->component($component));
+    $this->actingAs(User::factory()->create())->get($url)
+        ->assertOk()->assertInertia(fn ($page) => $page->component($component));
 })->with([
     ['/projects/new', 'console/new-project'],
     ['/projects/new?source=github', 'console/new-project'],
@@ -73,7 +74,8 @@ it('blocks deploys until the email is verified', function () {
 });
 
 it('renders the phase 3 pages', function (string $url, string $component) {
-    $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->component($component));
+    $this->actingAs(User::factory()->create())->get($url)
+        ->assertOk()->assertInertia(fn ($page) => $page->component($component));
 })->with([
     ['/projects/invoice-desk/metrics', 'console/project-metrics'],
     ['/projects/invoice-desk/runtimes', 'console/project-runtimes'],

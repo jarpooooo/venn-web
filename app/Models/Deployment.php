@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -61,5 +62,16 @@ class Deployment extends Model
     public function rollbacks(): HasMany
     {
         return $this->hasMany(self::class, 'rolled_back_from_id');
+    }
+
+    /**
+     * Only rows of projects the user owns (see Project::scopeOwnedBy).
+     *
+     * @param  Builder<Deployment>  $query
+     * @return Builder<Deployment>
+     */
+    public function scopeOwnedBy(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('project', fn (Builder $p) => $p->ownedBy($user));
     }
 }

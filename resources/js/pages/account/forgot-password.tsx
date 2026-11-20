@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { PrimaryButton, SwitchLine, TextField } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { isEmail } from '@/lib/mock-auth';
+import { isEmail } from '@/lib/validation';
 
 /** Best guess at the user's inbox for "Open email app" (W06e). */
 function inboxUrl(email: string): string {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Api\V1\MeController;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,10 +39,33 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
+            'auth' => fn () => $this->auth($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Signed-in user and their current workspace for the sidebar and top bar.
+     * Only the fields the UI needs: no internal ids, hashes or 2FA data.
+     *
+     * @return array{user: array<string, mixed>|null, workspace: array<string, mixed>|null}
+     */
+    private function auth(Request $request): array
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return ['user' => null, 'workspace' => null];
+        }
+
+        $workspace = $user->currentWorkspace();
+
+        return [
+            'user' => [
+                ...MeController::userPayload($user),
+                'avatar' => null,
+            ],
+            'workspace' => $workspace ? MeController::workspacePayload($workspace) : null,
         ];
     }
 }

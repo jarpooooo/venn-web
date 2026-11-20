@@ -20,6 +20,7 @@ test('profile information can be updated', function () {
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'current_password' => 'password',
         ]);
 
     $response
@@ -41,6 +42,7 @@ test('email is stored in lowercase so the user can still log in', function () {
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
+            'current_password' => 'password',
         ])
         ->assertSessionHasNoErrors();
 
@@ -123,4 +125,14 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('changing email here also needs the current password', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => 'Test User', 'email' => 'new@example.com', 'current_password' => 'wrong'])
+        ->assertSessionHasErrors('current_password');
+
+    expect($user->refresh()->email)->not->toBe('new@example.com');
 });

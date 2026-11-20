@@ -83,6 +83,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Deployment::class, 'triggered_by');
     }
 
+    /**
+     * The workspace the sidebar shows: the personal one, else the oldest.
+     * TODO: remember a chosen workspace in the session once switching exists.
+     */
+    public function currentWorkspace(): ?Workspace
+    {
+        return $this->workspaces()
+            ->orderByRaw("type = 'personal' desc")
+            ->oldest('id')
+            ->first();
+    }
+
     /** @return HasOne<NotificationSetting, $this> */
     public function notificationSetting(): HasOne
     {

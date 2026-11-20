@@ -33,17 +33,6 @@ export type Alert = {
     open: boolean;
 };
 
-export type Workspace = {
-    slug: string;
-    kind: 'personal' | 'team';
-};
-
-export type User = {
-    name: string;
-    initial: string;
-    note: string;
-};
-
 export type HealthSummary = {
     period: string;
     uptime: string;

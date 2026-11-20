@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -58,5 +59,17 @@ class Project extends Model
     public function latestDeployment(): HasOne
     {
         return $this->hasOne(Deployment::class)->latestOfMany('started_at');
+    }
+
+    /**
+     * Only projects in workspaces the user owns. Use for every lookup by id
+     * so other users get a 404, not a 403.
+     *
+     * @param  Builder<Project>  $query
+     * @return Builder<Project>
+     */
+    public function scopeOwnedBy(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('workspace', fn (Builder $w) => $w->where('owner_id', $user->id));
     }
 }

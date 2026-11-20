@@ -74,10 +74,10 @@ export function getProjectDetails(p: Project): ProjectDetails {
     const base: ProjectDetails = {
         deploymentUrl: `${p.slug}-${p.version.replace(/\./g, '').replace('v', 'v')}-a1b2.venn`,
         createdAgo: '2h ago',
-        createdBy: 'Fajar',
+        createdBy: 'you',
         branch: 'main',
         commit: { sha: '9f21c4e', message: 'Update dependencies' },
-        repo: `github.com/fajar/${p.slug}`,
+        repo: `github.com/venn-demo/${p.slug}`,
         runtime: runtimes[p.slug] ?? 'Node.js 20',
         errorSeries: flat(Math.max(p.errorRate24h, 0.1)),
         deployIndex: 6,

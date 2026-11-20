@@ -2,7 +2,8 @@ import { Head, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import { ChoiceCard, PrimaryButton, TextField } from '@/components/venn/form';
 import OnboardingLayout from '@/layouts/venn/onboarding-layout';
-import { slugify, writeSession } from '@/lib/mock-auth';
+import { api, isApiError } from '@/lib/api';
+import { slugify } from '@/lib/validation';
 
 /** W09 Just me + W09b Team. */
 export default function Workspace() {
@@ -20,11 +21,22 @@ export default function Workspace() {
             return;
         }
 
-        writeSession({
-            workspace:
-                kind === 'team' ? { kind, name: teamName.trim() } : { kind },
-        });
-        router.visit('/start');
+        // Personal workspace already exists (made at sign up).
+        if (kind === 'personal') {
+            router.visit('/start');
+
+            return;
+        }
+
+        api('POST', 'workspaces', { type: 'team', name: teamName.trim() })
+            .then(() => router.visit('/start'))
+            .catch((err: unknown) =>
+                setError(
+                    isApiError(err)
+                        ? (err.errors.name?.[0] ?? err.message)
+                        : 'Could not create the team. Try again.',
+                ),
+            );
     };
 
     return (

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -36,5 +37,16 @@ class Incident extends Model
     public function deployment(): BelongsTo
     {
         return $this->belongsTo(Deployment::class);
+    }
+
+    /**
+     * Only rows of projects the user owns (see Project::scopeOwnedBy).
+     *
+     * @param  Builder<Incident>  $query
+     * @return Builder<Incident>
+     */
+    public function scopeOwnedBy(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('project', fn (Builder $p) => $p->ownedBy($user));
     }
 }

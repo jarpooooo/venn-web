@@ -146,7 +146,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'feature/reports',
         commit: 'a7d44b2',
         when: 'just now',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd2',
@@ -158,7 +158,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'main',
         commit: 'a91c2e0',
         when: 'just now',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd3',
@@ -171,7 +171,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'main',
         commit: '3bc7875',
         when: '14 min ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd4',
@@ -184,7 +184,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'main',
         commit: '5d0e2a1',
         when: '2h ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd5',
@@ -197,7 +197,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'main',
         commit: 'c47b9f3',
         when: '1 day ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd6',
@@ -210,7 +210,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'main',
         commit: '9f21e0c',
         when: '6 days ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         id: 'd7',
@@ -222,7 +222,7 @@ export const allDeployments: WorkspaceDeployment[] = [
         branch: 'fix/units',
         commit: '8e21d4b',
         when: '1 week ago',
-        by: 'Fajar',
+        by: 'you',
     },
 ];
 
@@ -276,11 +276,11 @@ export type Repo = {
     supported: boolean;
 };
 
-export const githubAccount = 'fajar-dev';
+export const githubAccount = 'venn-demo';
 
 export const repos: Repo[] = [
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'kas-warung',
         stack: 'Python',
         updated: '2 days ago',
@@ -288,7 +288,7 @@ export const repos: Repo[] = [
         supported: false,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'portfolio-2026',
         stack: 'Next.js',
         updated: '5 days ago',
@@ -296,7 +296,7 @@ export const repos: Repo[] = [
         supported: true,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'laporan-pkl',
         stack: 'Static HTML',
         updated: '3 weeks ago',
@@ -304,7 +304,7 @@ export const repos: Repo[] = [
         supported: true,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'catatan-harian',
         stack: 'Node.js',
         updated: 'just now',
@@ -312,7 +312,7 @@ export const repos: Repo[] = [
         supported: true,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'invoice-desk',
         stack: 'React',
         updated: '14 min ago',
@@ -320,7 +320,7 @@ export const repos: Repo[] = [
         supported: true,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'recipe-box',
         stack: 'Astro',
         updated: '2h ago',
@@ -328,7 +328,7 @@ export const repos: Repo[] = [
         supported: true,
     },
     {
-        owner: 'fajar-dev',
+        owner: 'venn-demo',
         name: 'meetup-planner',
         stack: 'Node.js',
         updated: '1 day ago',

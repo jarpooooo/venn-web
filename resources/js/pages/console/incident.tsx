@@ -113,7 +113,7 @@ export default function Incident({ id }: { id: string }) {
                             />
                             {rolledBack && (
                                 <TimelineItem
-                                    title="Rolled back to v1.8.1 by Fajar"
+                                    title="Rolled back to v1.8.1 by you"
                                     detail="Health check passed · error rate falling"
                                     when="just now"
                                     tone="success"

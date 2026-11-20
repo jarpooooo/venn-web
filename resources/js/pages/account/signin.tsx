@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import {
     GithubButton,
@@ -8,7 +8,8 @@ import {
     TextField,
 } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { DEMO_USER, isEmail, writeSession } from '@/lib/mock-auth';
+import { toast } from 'sonner';
+import { isEmail } from '@/lib/validation';
 
 /** W06 Sign in + W06b error state. Real: Fortify POST /login. */
 export default function SignIn({ status }: { status?: string }) {
@@ -64,14 +65,12 @@ export default function SignIn({ status }: { status?: string }) {
             )}
 
             <GithubButton
-                onClick={() => {
-                    // TODO(real): GitHub OAuth. Still the mock flow.
-                    writeSession({
-                        name: DEMO_USER.name,
-                        email: DEMO_USER.email,
-                    });
-                    router.visit('/workspace');
-                }}
+                onClick={() =>
+                    // TODO(real): GitHub OAuth. Not built yet, so say so instead of faking it.
+                    toast(
+                        'GitHub sign-in is coming soon. Use your email for now.',
+                    )
+                }
             >
                 Continue with GitHub
             </GithubButton>
@@ -83,7 +82,7 @@ export default function SignIn({ status }: { status?: string }) {
                     label="Email"
                     type="email"
                     autoComplete="email"
-                    placeholder={DEMO_USER.email}
+                    placeholder="you@example.com"
                     value={form.data.email}
                     onChange={change('email')}
                     error={failed}

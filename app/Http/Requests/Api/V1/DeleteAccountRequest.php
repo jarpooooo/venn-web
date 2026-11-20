@@ -21,6 +21,16 @@ class DeleteAccountRequest extends FormRequest
                     $fail('Type your email exactly to confirm.');
                 }
             }],
+            'current_password' => ['required', 'string', 'current_password:web'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Enter your password.',
+            'current_password.current_password' => 'That password is wrong.',
         ];
     }
 }

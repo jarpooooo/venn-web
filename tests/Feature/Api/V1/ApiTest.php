@@ -77,7 +77,7 @@ it('accepts valid writes', function (string $method, string $path, array $body, 
     'resolve' => ['POST', 'incidents/inc_x1y2z3/resolve', [], 200],
     'alert rules' => ['PUT', 'alert-rules', ['failed_checks_threshold' => 3, 'interval_minutes' => 5], 200],
     'notifications' => ['PUT', 'notification-settings', ['in_app' => true, 'email' => false], 200],
-    'account' => ['PATCH', 'settings/account', ['name' => 'Raka', 'email' => 'raka@venn.dev'], 200],
+    'account' => ['PATCH', 'settings/account', ['name' => 'Raka', 'email' => 'raka@venn.dev', 'current_password' => 'password'], 200],
 ]);
 
 it('returns 422 on bad input', function (string $method, string $path, array $body, array $fields) {

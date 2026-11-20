@@ -69,7 +69,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::put('notification-settings', [NotificationSettingsController::class, 'update'])->name('notification-settings.update');
 
         Route::get('settings/account', [AccountSettingsController::class, 'show'])->name('settings.account.show');
-        Route::patch('settings/account', [AccountSettingsController::class, 'update'])->name('settings.account.update');
-        Route::delete('settings/account', [AccountSettingsController::class, 'destroy'])->name('settings.account.destroy');
+        Route::patch('settings/account', [AccountSettingsController::class, 'update'])->middleware('throttle:5,1')->name('settings.account.update');
+        Route::delete('settings/account', [AccountSettingsController::class, 'destroy'])->middleware('throttle:5,1')->name('settings.account.destroy');
     });
 });

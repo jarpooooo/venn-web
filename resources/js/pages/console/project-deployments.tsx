@@ -128,7 +128,7 @@ export default function ProjectDeployments({ slug }: { slug: string }) {
             branch: 'feature/reports',
             sha: Math.random().toString(16).slice(2, 9),
             when: 'just now',
-            by: auth.user?.name ?? 'Fajar',
+            by: auth.user?.name ?? 'you',
         };
         setRows((r) => [row, ...r]);
         setQueued(version);

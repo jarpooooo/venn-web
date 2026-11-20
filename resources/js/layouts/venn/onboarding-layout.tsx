@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/components/venn/theme-toggle';
-import { clearSession, DEMO_USER, readSession } from '@/lib/mock-auth';
+import { useCurrentUser } from '@/lib/current-user';
 
 /** W09-W10: bar atas (Step x of 2 + akun), isi 600px di tengah. */
 export default function OnboardingLayout({
@@ -15,16 +14,7 @@ export default function OnboardingLayout({
     description: string;
     children: React.ReactNode;
 }) {
-    const [email, setEmail] = useState(DEMO_USER.email);
-
-    useEffect(() => {
-        setEmail(readSession()?.email ?? DEMO_USER.email);
-    }, []);
-
-    const signOut = () => {
-        clearSession();
-        router.visit('/signin');
-    };
+    const { user } = useCurrentUser();
 
     return (
         <div className="flex min-h-svh flex-col bg-surface-subtle px-4 text-text-strong sm:px-8">
@@ -32,11 +22,11 @@ export default function OnboardingLayout({
                 <p className="font-medium text-text-muted">Step {step} of 2</p>
                 <div className="flex items-center gap-4">
                     <span className="hidden text-text-muted sm:inline">
-                        {email}
+                        {user?.email}
                     </span>
                     <button
                         type="button"
-                        onClick={signOut}
+                        onClick={() => router.post('/logout')}
                         className="font-semibold text-text-strong hover:underline"
                     >
                         Sign out

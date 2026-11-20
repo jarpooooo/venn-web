@@ -54,7 +54,7 @@ export const incidentTimeline: {
         tone: 'warn',
     },
     {
-        title: 'Deploy v1.8.2 by Fajar',
+        title: 'Deploy v1.8.2 by you',
         detail: 'main · 3bc7875 · Fix payment retry',
         when: '14 min ago',
         tone: 'deploy',

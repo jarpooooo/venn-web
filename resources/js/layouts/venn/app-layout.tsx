@@ -16,7 +16,6 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { currentUser, currentWorkspace } from '@/data/account';
 import { projects } from '@/data/projects';
 import type { Project } from '@/data/types';
 import {
@@ -26,6 +25,7 @@ import {
     type AppNavItem,
 } from '@/data/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useCurrentUser } from '@/lib/current-user';
 import { useIncident } from '@/lib/mock-incident';
 import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
@@ -120,6 +120,7 @@ function SidebarContent({
     onNavigate?: () => void;
 }) {
     const nav = project ? projectNav(project.slug) : appNav;
+    const { user, workspace, initial } = useCurrentUser();
     const { openCount } = useIncident();
 
     return (
@@ -140,7 +141,7 @@ function SidebarContent({
                                     {project.name}
                                 </span>
                                 <span className="block truncate text-2xs text-text-muted">
-                                    {currentWorkspace.slug}
+                                    {workspace?.slug}
                                 </span>
                             </span>
                         </span>
@@ -150,7 +151,7 @@ function SidebarContent({
                                 Workspace
                             </span>
                             <span className="block text-body font-semibold text-text-strong">
-                                {currentWorkspace.slug}
+                                {workspace?.slug}
                             </span>
                         </span>
                     )}
@@ -195,14 +196,14 @@ function SidebarContent({
                         className="flex min-w-0 flex-1 items-center gap-2 rounded-control hover:opacity-80"
                     >
                         <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-nav-active text-small font-semibold text-nav-active-fg">
-                            {currentUser.initial}
+                            {initial}
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block text-small font-semibold text-text-strong">
-                                {currentUser.name}
+                                {user?.name}
                             </span>
                             <span className="block truncate text-caption text-text-muted">
-                                {currentUser.note}
+                                {user?.email}
                             </span>
                         </span>
                     </Link>

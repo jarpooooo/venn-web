@@ -54,7 +54,7 @@ export default function ProjectOverview({ slug }: { slug: string }) {
               ...base,
               deploymentUrl: 'invoice-desk-v181-p7q2.venn',
               createdAgo: 'Just now',
-              createdBy: 'Fajar · rollback',
+              createdBy: 'you · rollback',
               commit: { sha: '9f21e0c', message: 'Add invoice export' },
               errorSeries: rolledBackSeries,
               deployIndex: ROLLBACK_INDEX,

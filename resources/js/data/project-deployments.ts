@@ -31,7 +31,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'feature/reports',
         sha: 'a7d44b2',
         when: 'just now',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         version: 'v1.8.2',
@@ -41,7 +41,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'main',
         sha: '3bc7875',
         when: '14 min ago',
-        by: 'Fajar',
+        by: 'you',
         tag: 'Current',
     },
     {
@@ -52,7 +52,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'main',
         sha: '9f21e0c',
         when: '6 days ago',
-        by: 'Fajar',
+        by: 'you',
         tag: 'Last stable',
     },
     {
@@ -63,7 +63,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'main',
         sha: '51c8a33',
         when: '2 weeks ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         version: 'v1.7.9',
@@ -73,7 +73,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'fix/pdf',
         sha: 'e03b91f',
         when: '3 weeks ago',
-        by: 'Fajar',
+        by: 'you',
     },
     {
         version: 'v1.7.8',
@@ -83,7 +83,7 @@ const invoiceDesk: DeployRow[] = [
         branch: 'main',
         sha: '7b60d19',
         when: '3 weeks ago',
-        by: 'Fajar',
+        by: 'you',
     },
 ];
 
@@ -117,7 +117,7 @@ function older(start: number): DeployRow[] {
             branch: i % 4 === 1 ? 'develop' : 'main',
             sha: pseudoSha(start + i),
             when: `${4 + Math.floor(i / 2)} weeks ago`,
-            by: i % 5 === 2 ? 'Rani' : 'Fajar',
+            by: i % 5 === 2 ? 'you' : 'you',
         } satisfies DeployRow;
     });
 }
@@ -136,7 +136,7 @@ export function getDeployments(slug: string, version: string): DeployRow[] {
             branch: 'main',
             sha: pseudoSha(slug.length * 31),
             when: '2h ago',
-            by: 'Fajar',
+            by: 'you',
             tag: 'Current',
         },
         ...older(slug.length * 7).slice(0, 9),

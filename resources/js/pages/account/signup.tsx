@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import {
     GithubButton,
@@ -8,7 +8,8 @@ import {
     TextField,
 } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { DEMO_USER, isEmail, writeSession } from '@/lib/mock-auth';
+import { toast } from 'sonner';
+import { isEmail } from '@/lib/validation';
 
 type Errors = Partial<Record<'name' | 'email' | 'password', string>>;
 
@@ -77,13 +78,12 @@ export default function SignUp() {
             <Head title="Sign up" />
 
             <GithubButton
-                onClick={() => {
-                    writeSession({
-                        name: DEMO_USER.name,
-                        email: DEMO_USER.email,
-                    });
-                    router.visit('/workspace');
-                }}
+                onClick={() =>
+                    // TODO(real): GitHub OAuth. Not built yet, so say so instead of faking it.
+                    toast(
+                        'GitHub sign-in is coming soon. Use your email for now.',
+                    )
+                }
             >
                 Sign up with GitHub
             </GithubButton>
@@ -94,7 +94,7 @@ export default function SignUp() {
                 <TextField
                     label="Name"
                     autoComplete="name"
-                    placeholder={DEMO_USER.name}
+                    placeholder="Your name"
                     value={values.name}
                     onChange={set('name')}
                     error={errors.name}
@@ -103,7 +103,7 @@ export default function SignUp() {
                     label="Email"
                     type="email"
                     autoComplete="email"
-                    placeholder={DEMO_USER.email}
+                    placeholder="you@example.com"
                     value={values.email}
                     onChange={set('email')}
                     error={errors.email}

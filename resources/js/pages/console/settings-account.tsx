@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDeleteDialog } from '@/components/venn/confirm-delete-dialog';
+import { ConfirmPasswordDialog } from '@/components/venn/confirm-password-dialog';
 import {
     SettingsRow as Row,
     SettingsSection as Section,
@@ -42,16 +43,47 @@ export default function SettingsAccount({
     const [notify, setNotify] = useState(notifications);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [deleteError, setDeleteError] = useState<string>();
+    const [passwordOpen, setPasswordOpen] = useState(false);
+    const [passwordError, setPasswordError] = useState<string>();
     const dirty = name !== account.name || email !== account.email;
+    const emailChanged =
+        email.trim().toLowerCase() !== account.email.toLowerCase();
 
+    /** Message for wrong password / rate limit, shared by both dialogs. */
+    const passwordMessage = (e: unknown) =>
+        isApiError(e) && e.status === 429
+            ? 'Too many tries. Wait a minute and try again.'
+            : isApiError(e)
+              ? (e.errors.current_password?.[0] ??
+                e.errors.confirm?.[0] ??
+                e.message)
+              : 'Something went wrong. Try again.';
+
+    /** W23d: a new email needs the current password first. */
     const save = () => {
+        if (emailChanged) {
+            setPasswordError(undefined);
+            setPasswordOpen(true);
+
+            return;
+        }
+
+        void submitProfile();
+    };
+
+    const submitProfile = (currentPassword?: string) => {
         setSaving(true);
-        api<{ meta: { next?: string; mail_failed?: boolean } }>(
+
+        return api<{ meta: { next?: string; mail_failed?: boolean } }>(
             'PATCH',
             'settings/account',
-            { name, email },
+            currentPassword
+                ? { name, email, current_password: currentPassword }
+                : { name, email },
         )
             .then((res) => {
+                setPasswordOpen(false);
+
                 if (res.meta.next === 'verify_email') {
                     toast.success(
                         res.meta.mail_failed
@@ -67,11 +99,28 @@ export default function SettingsAccount({
                 router.reload({ only: ['account', 'auth'] });
             })
             .catch((e: unknown) => {
+                // Password problems belong in the open password dialog.
+                if (
+                    currentPassword &&
+                    isApiError(e) &&
+                    (e.status === 429 || e.errors.current_password)
+                ) {
+                    setPasswordError(passwordMessage(e));
+
+                    return;
+                }
+
+                setPasswordOpen(false);
+
                 if (isApiError(e) && e.status === 422) {
                     setErrors({
                         name: e.errors.name?.[0],
                         email: e.errors.email?.[0],
                     });
+                } else if (isApiError(e) && e.status === 429) {
+                    toast.error(
+                        'Too many changes. Wait a minute and try again.',
+                    );
                 } else {
                     toast.error('Could not save. Try again.');
                 }
@@ -88,19 +137,16 @@ export default function SettingsAccount({
         });
     };
 
-    const remove = () =>
-        api('DELETE', 'settings/account', { confirm: account.email })
+    /** W23c: type your email + current password. */
+    const remove = (currentPassword: string) =>
+        api('DELETE', 'settings/account', {
+            confirm: account.email,
+            current_password: currentPassword,
+        })
             .then(() => {
-                toast.success('Your account is deleted.');
                 window.location.href = '/';
             })
-            .catch((e: unknown) =>
-                setDeleteError(
-                    isApiError(e)
-                        ? (e.errors.confirm?.[0] ?? e.message)
-                        : 'Could not delete. Try again.',
-                ),
-            );
+            .catch((e: unknown) => setDeleteError(passwordMessage(e)));
 
     const scope = workspace
         ? `workspace ${workspace.slug}, ${workspace.projects_count} ${workspace.projects_count === 1 ? 'project' : 'projects'}`
@@ -281,6 +327,7 @@ export default function SettingsAccount({
             </div>
 
             <ConfirmDeleteDialog
+                key={deleteOpen ? 'delete-open' : 'delete-closed'}
                 open={deleteOpen}
                 onOpenChange={setDeleteOpen}
                 title="Delete your account?"
@@ -289,6 +336,17 @@ export default function SettingsAccount({
                 action="Delete account"
                 onConfirm={remove}
                 error={deleteError}
+                withPassword
+            />
+
+            <ConfirmPasswordDialog
+                key={passwordOpen ? 'password-open' : 'password-closed'}
+                open={passwordOpen}
+                onOpenChange={setPasswordOpen}
+                body={`To use ${email.trim()} for sign-in and alerts, enter your current password. We then send a code to the new address.`}
+                action="Change email"
+                onConfirm={submitProfile}
+                error={passwordError}
             />
         </VennAppLayout>
     );

@@ -30,7 +30,7 @@ it('rejects a taken workspace URL and hides other people\'s workspaces', functio
 it('updates the profile and re-verifies a changed email', function () {
     Mail::fake();
 
-    $this->actingAs($this->user)->patchJson('/api/v1/settings/account', ['name' => 'Raka P', 'email' => 'NEW@venn.dev'])
+    $this->actingAs($this->user)->patchJson('/api/v1/settings/account', ['name' => 'Raka P', 'email' => 'NEW@venn.dev', 'current_password' => 'password'])
         ->assertOk()
         ->assertJsonPath('data.email', 'new@venn.dev')
         ->assertJsonPath('data.email_verified', false)
@@ -52,10 +52,10 @@ it('stores notification switches', function () {
 });
 
 it('deletes the account only with the right confirmation', function () {
-    $this->actingAs($this->user)->deleteJson('/api/v1/settings/account', ['confirm' => 'wrong@venn.dev'])
+    $this->actingAs($this->user)->deleteJson('/api/v1/settings/account', ['confirm' => 'wrong@venn.dev', 'current_password' => 'password'])
         ->assertUnprocessable()->assertJsonValidationErrors('confirm');
 
-    $this->actingAs($this->user)->deleteJson('/api/v1/settings/account', ['confirm' => 'RAKA@venn.dev'])
+    $this->actingAs($this->user)->deleteJson('/api/v1/settings/account', ['confirm' => 'RAKA@venn.dev', 'current_password' => 'password'])
         ->assertNoContent();
 
     expect(User::find($this->user->id))->toBeNull()
