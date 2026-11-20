@@ -10,10 +10,6 @@ use Carbon\CarbonImmutable;
  */
 class Mock
 {
-    public const VERIFY_CODE = '123456';
-
-    public const LOGIN_PASSWORD = 'password';
-
     private static function now(): CarbonImmutable
     {
         return CarbonImmutable::parse('2026-11-20T09:30:00Z');

@@ -20,18 +20,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Public
     Route::get('health', HealthController::class)->name('health');
 
+    // Register + login are Fortify routes (POST /register, POST /login), not API.
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
-        Route::post('register', 'register')->name('register');
-        Route::post('login', 'login')->name('login');
-        Route::post('verify-email', 'verifyEmail')->name('verify-email');
-        Route::post('resend-code', 'resendCode')->name('resend-code');
         Route::get('github/redirect', 'githubRedirect')->name('github.redirect');
         Route::get('github/callback', 'githubCallback')->name('github.callback');
     });
 
     // Authenticated (Sanctum stateful session)
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
+            Route::post('logout', 'logout')->name('logout');
+            Route::post('verify-email', 'verifyEmail')->name('verify-email');
+            Route::post('resend-code', 'resendCode')->middleware('throttle:1,1')->name('resend-code');
+        });
+
         Route::get('me', MeController::class)->name('me');
 
         Route::apiResource('workspaces', WorkspaceController::class)->except('destroy');

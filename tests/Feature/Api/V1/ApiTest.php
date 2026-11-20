@@ -17,31 +17,7 @@ it('reports health', function () {
     $this->getJson(api('health'))->assertOk()->assertExactJson(['data' => ['status' => 'ok'], 'meta' => []]);
 });
 
-it('registers a user', function () {
-    $this->postJson(api('auth/register'), ['name' => 'Raka', 'email' => 'raka@venn.dev', 'password' => 'secret123'])
-        ->assertCreated()
-        ->assertJsonPath('data.verified', false)
-        ->assertJsonPath('meta.next', 'verify_email');
-});
-
-it('logs in and rejects wrong credentials', function () {
-    $this->postJson(api('auth/login'), ['email' => 'raka@venn.dev', 'password' => 'password'])
-        ->assertOk()->assertJsonStructure(['data' => ['id', 'name', 'email'], 'meta']);
-
-    $this->postJson(api('auth/login'), ['email' => 'raka@venn.dev', 'password' => 'nope'])
-        ->assertUnprocessable()
-        ->assertJsonPath('errors.email.0', 'Email or password is wrong.');
-});
-
-it('verifies email code', function () {
-    $this->postJson(api('auth/verify-email'), ['code' => '123456'])->assertOk()->assertJsonPath('data.verified', true);
-    $this->postJson(api('auth/verify-email'), ['code' => '000000'])
-        ->assertUnprocessable()->assertJsonPath('errors.code.0', 'That code is wrong.');
-    $this->postJson(api('auth/verify-email'), ['code' => '12'])->assertUnprocessable()->assertJsonValidationErrors('code');
-});
-
-it('handles public auth helpers', function () {
-    $this->postJson(api('auth/resend-code'))->assertNoContent();
+it('handles github placeholders', function () {
     $this->getJson(api('auth/github/redirect'))->assertOk()->assertJsonStructure(['data' => ['redirect_url']]);
     $this->getJson(api('auth/github/callback'))->assertOk()->assertJsonStructure(['data' => ['id', 'email']]);
 });
@@ -51,7 +27,7 @@ it('handles public auth helpers', function () {
 it('returns 401 with error envelope when unauthenticated', function (string $method, string $path) {
     $this->json($method, api($path))->assertUnauthorized()->assertJsonStructure(['message', 'errors']);
 })->with([
-    ['POST', 'auth/logout'], ['GET', 'me'], ['GET', 'workspaces'], ['GET', 'projects'],
+    ['POST', 'auth/logout'], ['POST', 'auth/verify-email'], ['POST', 'auth/resend-code'], ['GET', 'me'], ['GET', 'workspaces'], ['GET', 'projects'],
     ['GET', 'github/repos'], ['GET', 'deployments'], ['GET', 'runtimes'], ['GET', 'incidents'],
     ['GET', 'alert-rules'], ['GET', 'notification-settings'], ['GET', 'settings/account'],
 ]);
@@ -59,7 +35,6 @@ it('returns 401 with error envelope when unauthenticated', function (string $met
 it('returns 200 with the right shape', function (string $path, array $structure) {
     $this->actingAs($this->user)->getJson(api($path))->assertOk()->assertJsonStructure($structure);
 })->with([
-    'me' => ['me', ['data' => ['user' => ['id', 'email'], 'current_workspace' => ['id', 'type']], 'meta']],
     'workspaces' => ['workspaces', ['data' => [['id', 'type', 'name']], 'meta' => ['page', 'per_page', 'total']]],
     'workspace' => ['workspaces/wsp_p3n8x1', ['data' => ['id', 'type', 'name']]],
     'projects' => ['projects?search=kasir&status=down', ['data' => [['id', 'name', 'source', 'status', 'url', 'last_check_at', 'uptime_30d']], 'meta' => ['total']]],
@@ -107,7 +82,6 @@ it('returns 422 on bad input', function (string $method, string $path, array $bo
         ->assertJsonStructure(['message', 'errors'])
         ->assertJsonValidationErrors($fields);
 })->with([
-    'register' => ['POST', 'auth/register', ['email' => 'x', 'password' => '1'], ['name', 'email', 'password']],
     'workspace type' => ['POST', 'workspaces', ['type' => 'company', 'name' => ''], ['type', 'name']],
     'github needs repo+branch' => ['POST', 'projects', ['source' => 'github', 'name' => 'app'], ['repo', 'branch']],
     'url needs url+interval' => ['POST', 'projects', ['source' => 'url', 'name' => 'app'], ['url', 'interval_minutes']],

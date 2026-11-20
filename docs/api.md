@@ -1,6 +1,6 @@
 # Venn API v1
 
-Mock API. Every endpoint returns fake data from `app/Support/Mock.php` (marked `TODO(real)`). Generated from real responses.
+Mostly mock API. Endpoints return fake data from `app/Support/Mock.php` (marked `TODO(real)`), except `auth/logout`, `auth/verify-email`, `auth/resend-code` and `me`, which are real. Mock examples were generated from real responses.
 
 ## Basics
 
@@ -16,11 +16,9 @@ Mock API. Every endpoint returns fake data from `app/Support/Mock.php` (marked `
 
 | Method | Path | Auth |
 |---|---|---|
-| POST | `/api/v1/auth/register` | no |
-| POST | `/api/v1/auth/login` | no |
 | POST | `/api/v1/auth/logout` | yes |
-| POST | `/api/v1/auth/verify-email` | no |
-| POST | `/api/v1/auth/resend-code` | no |
+| POST | `/api/v1/auth/verify-email` | yes |
+| POST | `/api/v1/auth/resend-code` | yes (1/min) |
 | GET | `/api/v1/auth/github/redirect` | no |
 | GET | `/api/v1/auth/github/callback` | no |
 | GET | `/api/v1/me` | yes |
@@ -60,108 +58,29 @@ Mock API. Every endpoint returns fake data from `app/Support/Mock.php` (marked `
 
 ## Auth
 
-### POST /api/v1/auth/register
+Register, login and password reset are **Fortify** web routes, not part of `/api/v1`:
 
-Next step: verify email (`meta.next`).
+| Method | Path | Body |
+|---|---|---|
+| POST | `/register` | `name`, `email`, `password`, `password_confirmation` |
+| POST | `/login` | `email`, `password`, `remember?` |
+| POST | `/logout` | (or use `POST /api/v1/auth/logout`) |
 
-Request:
-
-```json
-{
-    "name": "Raka Pratama",
-    "email": "raka@venn.dev",
-    "password": "secret123"
-}
-```
-
-Response `201`:
-
-```json
-{
-    "data": {
-        "id": "usr_k7d2m9",
-        "name": "Raka Pratama",
-        "email": "raka@venn.dev",
-        "avatar_url": null,
-        "verified": false,
-        "email_verified_at": null,
-        "created_at": "2026-11-06T09:30:00Z"
-    },
-    "meta": {
-        "next": "verify_email"
-    }
-}
-```
-
-### POST /api/v1/auth/login
-
-Mock accepts password `password`.
-
-Request:
-
-```json
-{
-    "email": "raka@venn.dev",
-    "password": "password"
-}
-```
-
-Response `200`:
-
-```json
-{
-    "data": {
-        "id": "usr_k7d2m9",
-        "name": "Raka Pratama",
-        "email": "raka@venn.dev",
-        "avatar_url": null,
-        "verified": true,
-        "email_verified_at": "2026-11-08T09:30:00Z",
-        "created_at": "2026-11-06T09:30:00Z"
-    },
-    "meta": {}
-}
-```
-
-### POST /api/v1/auth/login
-
-Wrong credentials.
-
-Request:
-
-```json
-{
-    "email": "raka@venn.dev",
-    "password": "wrong"
-}
-```
-
-Response `422`:
-
-```json
-{
-    "message": "Email or password is wrong.",
-    "errors": {
-        "email": [
-            "Email or password is wrong."
-        ]
-    }
-}
-```
+On register, inside one DB transaction Venn creates the user, a personal workspace (`type=personal`, `name` = user name, unique `slug`) and default notification settings (`in_app=true`, `email=true`). Then Fortify fires `Registered`, which mails a 6-digit code (valid 10 minutes). Only the code's hash is stored. The code never appears in an API response.
 
 ### POST /api/v1/auth/logout
 
-Response `204` (no body)
+Ends the session. Response `204` (no body)
 
 ### POST /api/v1/auth/verify-email
 
-Mock code is `123456`.
+Real. Checks the 6-digit code for the logged-in user.
 
 Request:
 
 ```json
 {
-    "code": "123456"
+    "code": "482913"
 }
 ```
 
@@ -170,13 +89,12 @@ Response `200`:
 ```json
 {
     "data": {
-        "id": "usr_k7d2m9",
+        "id": "usr_4k9x2mqp",
         "name": "Raka Pratama",
         "email": "raka@venn.dev",
-        "avatar_url": null,
-        "verified": true,
-        "email_verified_at": "2026-11-08T09:30:00Z",
-        "created_at": "2026-11-06T09:30:00Z"
+        "email_verified": true,
+        "email_verified_at": "2026-11-20T09:31:12Z",
+        "created_at": "2026-11-20T09:28:40Z"
     },
     "meta": {
         "next": "workspace"
@@ -184,32 +102,33 @@ Response `200`:
 }
 ```
 
-### POST /api/v1/auth/verify-email
-
-Wrong code.
-
-Request:
-
-```json
-{
-    "code": "000000"
-}
-```
-
-Response `422`:
+Wrong code, response `422`:
 
 ```json
 {
     "message": "That code is wrong.",
     "errors": {
-        "code": [
-            "That code is wrong."
-        ]
+        "code": ["That code is wrong."]
     }
 }
 ```
 
+Expired code, response `422`:
+
+```json
+{
+    "message": "That code expired. Request a new one.",
+    "errors": {
+        "code": ["That code expired. Request a new one."]
+    }
+}
+```
+
+Bad format (not 6 digits) gives `422` with `errors.code`.
+
 ### POST /api/v1/auth/resend-code
+
+Real. Makes a new code (old one stops working) and mails it. Throttled to 1 request per minute; extra calls get `429`. Already verified users get `204` with no mail.
 
 Response `204` (no body)
 
@@ -253,27 +172,27 @@ Response `200`:
 
 ### GET /api/v1/me
 
+Real. The logged-in user from the database. `id` is the user's `public_id`. Current workspace is the personal one (else the oldest).
+
 Response `200`:
 
 ```json
 {
     "data": {
         "user": {
-            "id": "usr_k7d2m9",
+            "id": "usr_4k9x2mqp",
             "name": "Raka Pratama",
             "email": "raka@venn.dev",
-            "avatar_url": null,
-            "verified": true,
-            "email_verified_at": "2026-11-08T09:30:00Z",
-            "created_at": "2026-11-06T09:30:00Z"
+            "email_verified": false,
+            "email_verified_at": null,
+            "created_at": "2026-11-20T09:28:40Z"
         },
         "current_workspace": {
-            "id": "wsp_p3n8x1",
+            "id": "wsp_7dn2kq0a",
             "type": "personal",
             "name": "Raka Pratama",
-            "owner_id": "usr_k7d2m9",
-            "projects_count": 4,
-            "created_at": "2026-11-06T09:30:00Z"
+            "slug": "raka-pratama",
+            "created_at": "2026-11-20T09:28:40Z"
         }
     },
     "meta": {}

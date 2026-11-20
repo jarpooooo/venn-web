@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Auth\IssueVerificationCode;
 use App\Models\Concerns\HasPublicId;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -57,6 +58,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'two_factor_confirmed_at' => 'datetime',
             'verification_expires_at' => 'datetime',
         ];
+    }
+
+    /** Venn verifies with a 6-digit code, not a signed link (Figma W08). */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(IssueVerificationCode::class)($this);
     }
 
     /** @return HasMany<Workspace, $this> */
