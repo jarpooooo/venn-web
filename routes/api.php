@@ -1,0 +1,70 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AccountSettingsController;
+use App\Http\Controllers\Api\V1\AlertRuleController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CheckController;
+use App\Http\Controllers\Api\V1\DeploymentController;
+use App\Http\Controllers\Api\V1\GithubController;
+use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\IncidentController;
+use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\MetricController;
+use App\Http\Controllers\Api\V1\NotificationSettingsController;
+use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\RuntimeController;
+use App\Http\Controllers\Api\V1\WorkspaceController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    // Public
+    Route::get('health', HealthController::class)->name('health');
+
+    Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
+        Route::post('register', 'register')->name('register');
+        Route::post('login', 'login')->name('login');
+        Route::post('verify-email', 'verifyEmail')->name('verify-email');
+        Route::post('resend-code', 'resendCode')->name('resend-code');
+        Route::get('github/redirect', 'githubRedirect')->name('github.redirect');
+        Route::get('github/callback', 'githubCallback')->name('github.callback');
+    });
+
+    // Authenticated (Sanctum stateful session)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('me', MeController::class)->name('me');
+
+        Route::apiResource('workspaces', WorkspaceController::class)->except('destroy');
+
+        Route::get('projects/{project}/overview', [ProjectController::class, 'overview'])->name('projects.overview');
+        Route::apiResource('projects', ProjectController::class);
+
+        Route::get('github/repos', [GithubController::class, 'repos'])->name('github.repos');
+        Route::get('github/repos/{owner}/{repo}/branches', [GithubController::class, 'branches'])->name('github.branches');
+
+        Route::get('deployments', [DeploymentController::class, 'index'])->name('deployments.index');
+        Route::get('projects/{project}/deployments', [DeploymentController::class, 'forProject'])->name('projects.deployments.index');
+        Route::post('projects/{project}/deployments', [DeploymentController::class, 'store'])->name('projects.deployments.store');
+        Route::get('deployments/{deployment}', [DeploymentController::class, 'show'])->name('deployments.show');
+        Route::get('deployments/{deployment}/logs', [DeploymentController::class, 'logs'])->name('deployments.logs');
+        Route::post('deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->name('deployments.rollback');
+
+        Route::get('projects/{project}/checks', [CheckController::class, 'index'])->name('projects.checks.index');
+        Route::post('projects/{project}/checks/run', [CheckController::class, 'run'])->name('projects.checks.run');
+        Route::get('projects/{project}/metrics', MetricController::class)->name('projects.metrics');
+        Route::get('runtimes', RuntimeController::class)->name('runtimes');
+
+        Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
+        Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
+        Route::post('incidents/{incident}/acknowledge', [IncidentController::class, 'acknowledge'])->name('incidents.acknowledge');
+        Route::post('incidents/{incident}/resolve', [IncidentController::class, 'resolve'])->name('incidents.resolve');
+
+        Route::get('alert-rules', [AlertRuleController::class, 'show'])->name('alert-rules.show');
+        Route::put('alert-rules', [AlertRuleController::class, 'update'])->name('alert-rules.update');
+        Route::get('notification-settings', [NotificationSettingsController::class, 'show'])->name('notification-settings.show');
+        Route::put('notification-settings', [NotificationSettingsController::class, 'update'])->name('notification-settings.update');
+
+        Route::get('settings/account', [AccountSettingsController::class, 'show'])->name('settings.account.show');
+        Route::patch('settings/account', [AccountSettingsController::class, 'update'])->name('settings.account.update');
+    });
+});
