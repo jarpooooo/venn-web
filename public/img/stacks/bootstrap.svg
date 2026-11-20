@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="46" height="36.6562" viewBox="0 0 46 36.6562" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 21">
+<path id="Vector" d="M5.07446 4.79047C4.98768 2.2982 6.92947 0 9.55416 0H36.4492C39.0739 0 41.0156 2.2982 40.9289 4.79047C40.8455 7.18454 40.9537 10.2858 41.7342 12.8144C42.5172 15.3509 43.8376 16.9541 46 17.1602V19.4961C43.8376 19.7021 42.5172 21.3054 41.7342 23.8418C40.9537 26.3705 40.8455 29.4717 40.9289 31.8659C41.0156 34.358 39.0739 36.6562 36.4492 36.6562H9.55416C6.92947 36.6562 4.98768 34.358 5.07455 31.8659C5.15784 29.4717 5.04958 26.3705 4.26902 23.8418C3.48612 21.3054 2.16254 19.7021 0 19.4961V17.1602C2.16245 16.9541 3.48612 15.3509 4.26902 12.8144C5.04958 10.2858 5.15784 7.18454 5.07446 4.79047Z" fill="url(#paint0_linear_0_63)"/>
+<g id="Vector_2" filter="url(#filter0_d_0_63)">
+<path d="M23.9975 28.0722C28.2469 28.0722 30.8075 25.9916 30.8075 22.5599C30.8075 19.9658 28.9804 18.0878 26.2675 17.7905V17.6824C28.2607 17.3582 29.8248 15.5072 29.8248 13.4401C29.8248 10.4947 27.4994 8.57613 23.956 8.57613H15.9833V28.0722H23.9975ZM19.0838 11.0486H23.2086C25.4509 11.0486 26.7243 12.0484 26.7243 13.8589C26.7243 15.7909 25.2433 16.8718 22.558 16.8718H19.0838V11.0486ZM19.0838 25.5998V19.1822H23.1808C26.1152 19.1822 27.6378 20.263 27.6378 22.3707C27.6378 24.4784 26.1568 25.5998 23.3608 25.5998H19.0838Z" fill="url(#paint1_linear_0_63)" stroke-width="0.0898438" stroke="white"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_63" x="14.5008" y="7.45308" width="17.7891" height="22.4609" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.359375"/>
+<feGaussianBlur stdDeviation="0.71875"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_63"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_63" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_63" x1="6.83522" y1="0.970134" x2="47.0314" y2="32.8779" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9013FE"/>
+<stop offset="1" stop-color="#6610F2"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_63" x1="17.3855" y1="9.85937" x2="26.3704" y2="25.0548" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#F1E5FC"/>
+</linearGradient>
+</defs>
+</svg>

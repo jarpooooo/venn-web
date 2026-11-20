@@ -1,0 +1,340 @@
+import { Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { Icon } from '@/components/venn/icon';
+import { ThemeToggle } from '@/components/venn/theme-toggle';
+import { VennLogo } from '@/components/venn/venn-logo';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+    Sheet,
+    SheetContent,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
+import { currentUser, currentWorkspace } from '@/data/account';
+import { projects } from '@/data/projects';
+import type { Project } from '@/data/types';
+import {
+    appNav,
+    appNavFooter,
+    projectNav,
+    type AppNavItem,
+} from '@/data/navigation';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useIncident } from '@/lib/mock-incident';
+import { cn } from '@/lib/utils';
+
+type AppLayoutProps = {
+    /** Judul di tengah top bar (W11: "Monitoring") */
+    title?: string;
+    /** Kiri top bar (W11: "All projects" + updown) */
+    scope?: string;
+    /** Mode proyek (W12-W14): sidebar dan top bar berisi menu proyek */
+    project?: Project;
+    children: React.ReactNode;
+};
+
+/** Dashboard: sidebar 216px + top bar 52px, mengikuti W11 Projects. */
+export default function VennAppLayout({
+    title,
+    scope = 'All projects',
+    project,
+    children,
+}: AppLayoutProps) {
+    const [open, setOpen] = useState(false);
+    const { openCount } = useIncident();
+
+    return (
+        <div className="flex min-h-svh bg-page text-text-strong">
+            <aside className="sticky top-0 hidden h-svh w-sidebar shrink-0 border-r border-line bg-surface-subtle md:block">
+                <SidebarContent project={project} />
+            </aside>
+
+            <div className="flex min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-30 flex h-topbar items-center gap-2 border-b border-line bg-page px-3 md:grid md:grid-cols-[1fr_auto_1fr] md:px-5">
+                    <div className="flex items-center gap-2">
+                        <Sheet open={open} onOpenChange={setOpen}>
+                            <SheetTrigger
+                                aria-label="Open navigation"
+                                className="-ml-1 inline-flex size-9 items-center justify-center rounded-field hover:bg-surface-muted md:hidden"
+                            >
+                                <Icon name="list" size={20} />
+                            </SheetTrigger>
+                            <SheetContent
+                                side="left"
+                                className="w-sidebar max-w-none border-line bg-surface-subtle p-0"
+                            >
+                                <SheetTitle className="sr-only">
+                                    Navigation
+                                </SheetTitle>
+                                <SidebarContent
+                                    project={project}
+                                    onNavigate={() => setOpen(false)}
+                                />
+                            </SheetContent>
+                        </Sheet>
+                        <ProjectSwitcher
+                            project={project}
+                            label={scope}
+                            className="hidden sm:inline-flex"
+                        />
+                    </div>
+
+                    <p className="min-w-0 flex-1 truncate text-body font-semibold md:flex-none md:text-center">
+                        {title}
+                    </p>
+
+                    <div className="flex shrink-0 items-center justify-end gap-1 md:gap-3">
+                        <ThemeToggle className="hidden md:inline-flex" />
+                        <Link
+                            href="/alerts"
+                            aria-label="Alerts"
+                            className="relative inline-flex size-[34px] items-center justify-center rounded-field text-text-strong hover:bg-surface-muted"
+                        >
+                            <Icon name="bell" size={18} />
+                            {openCount > 0 && (
+                                <span className="absolute top-[7px] right-[7px] size-2 rounded-full bg-danger-badge ring-2 ring-page" />
+                            )}
+                        </Link>
+                        <NewMenu />
+                    </div>
+                </header>
+
+                <main className="flex-1 px-4 py-5 md:px-10">{children}</main>
+            </div>
+        </div>
+    );
+}
+
+function SidebarContent({
+    project,
+    onNavigate,
+}: {
+    project?: Project;
+    onNavigate?: () => void;
+}) {
+    const nav = project ? projectNav(project.slug) : appNav;
+    const { openCount } = useIncident();
+
+    return (
+        <div className="flex h-full flex-col px-3 py-3.5">
+            <div className="px-3 pt-1 pb-3">
+                <VennLogo height={24} />
+            </div>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger className="flex h-[52px] w-full items-center justify-between gap-2 rounded-field border border-line bg-surface px-3 text-left hover:border-line-strong">
+                    {project ? (
+                        <span className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-surface-muted text-2xs font-semibold">
+                                {project.initials}
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block truncate text-body font-semibold text-text-strong">
+                                    {project.name}
+                                </span>
+                                <span className="block truncate text-2xs text-text-muted">
+                                    {currentWorkspace.slug}
+                                </span>
+                            </span>
+                        </span>
+                    ) : (
+                        <span>
+                            <span className="block text-2xs text-text-muted">
+                                Workspace
+                            </span>
+                            <span className="block text-body font-semibold text-text-strong">
+                                {currentWorkspace.slug}
+                            </span>
+                        </span>
+                    )}
+                    <Icon
+                        name="updown"
+                        size={16}
+                        className="shrink-0 text-text-muted"
+                    />
+                </DropdownMenuTrigger>
+                <ProjectMenuItems current={project?.slug} />
+            </DropdownMenu>
+
+            <nav className="mt-3.5 flex flex-col gap-0.5">
+                {nav.map((item) => (
+                    <NavItem
+                        key={item.href}
+                        item={{
+                            ...item,
+                            badge: item.href.endsWith('/alerts')
+                                ? openCount
+                                : item.badge,
+                        }}
+                        onNavigate={onNavigate}
+                    />
+                ))}
+            </nav>
+
+            <div className="mt-auto flex flex-col gap-0.5">
+                {appNavFooter.map((item) => (
+                    <NavItem
+                        key={item.href}
+                        item={item}
+                        onNavigate={onNavigate}
+                    />
+                ))}
+
+                <div className="mt-2.5 flex h-[52px] items-center gap-2 rounded-field bg-surface-muted px-3">
+                    <span className="flex size-[30px] items-center justify-center rounded-full bg-nav-active text-small font-semibold text-nav-active-fg">
+                        {currentUser.initial}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-small font-semibold text-text-strong">
+                            {currentUser.name}
+                        </span>
+                        <span className="block truncate text-caption text-text-muted">
+                            {currentUser.note}
+                        </span>
+                    </span>
+                    <ThemeToggle className="md:hidden" />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function NavItem({
+    item,
+    onNavigate,
+}: {
+    item: AppNavItem;
+    onNavigate?: () => void;
+}) {
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+    const active = item.exact
+        ? isCurrentUrl(item.href)
+        : isCurrentOrParentUrl(item.href);
+
+    return (
+        <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+                'flex h-[38px] items-center gap-2.5 rounded-control px-3 text-body font-medium transition-colors',
+                active
+                    ? 'bg-nav-active text-nav-active-fg'
+                    : 'text-text-body hover:bg-surface-muted hover:text-text-strong',
+            )}
+        >
+            <Icon name={item.icon} size={18} />
+            <span className="flex-1">{item.label}</span>
+            {item.badge ? (
+                <span className="flex size-5 items-center justify-center rounded-[10px] bg-danger-badge text-caption font-semibold text-white">
+                    {item.badge}
+                </span>
+            ) : null}
+        </Link>
+    );
+}
+
+/** Tombol New (Ctrl N): menu tambah proyek. */
+function NewMenu() {
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                setOpen(true);
+            }
+        };
+        window.addEventListener('keydown', onKey);
+
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    return (
+        <DropdownMenu open={open} onOpenChange={setOpen}>
+            <DropdownMenuTrigger className="inline-flex h-[33px] items-center gap-2 rounded-field px-2 text-body font-medium hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <Icon name="plus" size={16} />
+                <span className="hidden sm:inline">New</span>
+                <span className="hidden text-caption font-medium text-text-muted lg:inline">
+                    Ctrl N
+                </span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem asChild>
+                    <Link href="/projects/new?source=github">
+                        <Icon name="github" size={16} />
+                        Import from GitHub
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/download">
+                        <Icon name="terminal" size={16} />
+                        Link from desktop app
+                    </Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+/** Isi dropdown pilih proyek (dipakai di sidebar dan top bar). */
+function ProjectMenuItems({ current }: { current?: string }) {
+    return (
+        <DropdownMenuContent align="start" className="w-60">
+            <DropdownMenuItem asChild>
+                <Link href="/projects">
+                    <Icon name="grid" size={16} />
+                    All projects
+                </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {projects.map((p) => (
+                <DropdownMenuItem key={p.slug} asChild>
+                    <Link href={`/projects/${p.slug}`}>
+                        <span className="flex size-5 items-center justify-center rounded-[4px] bg-surface-muted text-[9px] font-semibold">
+                            {p.initials}
+                        </span>
+                        <span className="flex-1">{p.name}</span>
+                        {p.slug === current && <Icon name="check" size={14} />}
+                    </Link>
+                </DropdownMenuItem>
+            ))}
+        </DropdownMenuContent>
+    );
+}
+
+function ProjectSwitcher({
+    project,
+    label,
+    className,
+}: {
+    project?: Project;
+    label: string;
+    className?: string;
+}) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger
+                className={cn(
+                    'items-center gap-2 rounded-control px-1 py-1 text-body font-semibold hover:bg-surface-muted',
+                    className,
+                )}
+            >
+                {project && (
+                    <span className="flex size-6 items-center justify-center rounded-control bg-surface-muted text-2xs font-semibold">
+                        {project.initials}
+                    </span>
+                )}
+                {project ? project.name : label}
+                <Icon name="updown" size={14} className="text-text-muted" />
+            </DropdownMenuTrigger>
+            <ProjectMenuItems current={project?.slug} />
+        </DropdownMenu>
+    );
+}
