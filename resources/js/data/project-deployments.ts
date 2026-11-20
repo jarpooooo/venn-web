@@ -7,7 +7,8 @@ export type DeployStatus =
     | 'alert'
     | 'superseded'
     | 'failed'
-    | 'building';
+    | 'building'
+    | 'queued';
 
 export type DeployRow = {
     version: string;

@@ -78,4 +78,5 @@ export const projectNav = (slug: string): AppNavItem[] => [
     { label: 'Metrics', href: `/projects/${slug}/metrics`, icon: 'activity' },
     { label: 'Runtimes', href: `/projects/${slug}/runtimes`, icon: 'cpu' },
     { label: 'Alerts', href: `/projects/${slug}/alerts`, icon: 'bell' },
+    { label: 'Settings', href: `/projects/${slug}/settings`, icon: 'cog' },
 ];

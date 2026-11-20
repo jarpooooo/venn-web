@@ -19,7 +19,7 @@ export async function api<T = unknown>(
     path: string,
     body?: unknown,
 ): Promise<T> {
-    const res = await fetch(`/api/v1/${path.replace(/^\//, '')}`, {
+    const init: RequestInit = {
         method,
         credentials: 'same-origin',
         headers: {
@@ -28,8 +28,14 @@ export async function api<T = unknown>(
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    };
+
+    // GET requests must not carry a body.
+    if (method !== 'GET' && body !== undefined) {
+        init.body = JSON.stringify(body);
+    }
+
+    const res = await fetch(`/api/v1/${path.replace(/^\//, '')}`, init);
 
     if (res.status === 204) {
         return undefined as T;

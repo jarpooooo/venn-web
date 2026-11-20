@@ -28,6 +28,12 @@ Route::get('/projects/{slug}', fn (string $slug) => Inertia::render('console/pro
 Route::get('/projects/{slug}/deployments', fn (string $slug) => Inertia::render('console/project-deployments', ['slug' => $slug]))
     ->where('slug', '[a-z0-9-]+')
     ->name('console.project.deployments');
+foreach (['metrics', 'runtimes', 'settings'] as $page) {
+    // W14b, W14c, W24
+    Route::get("/projects/{slug}/{$page}", fn (string $slug) => Inertia::render("console/project-{$page}", ['slug' => $slug]))
+        ->where('slug', '[a-z0-9-]+')
+        ->name("console.project.{$page}");
+}
 Route::get('/projects/{slug}/logs', fn (string $slug) => Inertia::render('console/project-logs', ['slug' => $slug]))
     ->where('slug', '[a-z0-9-]+')
     ->name('console.project.logs');

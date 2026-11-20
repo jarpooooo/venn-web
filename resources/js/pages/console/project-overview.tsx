@@ -1,10 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+    Banner,
+    bannerPrimary,
+    bannerSecondary,
+} from '@/components/venn/banner';
 import { Icon } from '@/components/venn/icon';
 import { Sparkline, StatusDot } from '@/components/venn/status';
 import { alerts } from '@/data/alerts';
@@ -24,6 +29,15 @@ const btnSecondary =
 export default function ProjectOverview({ slug }: { slug: string }) {
     const found = projects.find((p) => p.slug === slug);
     const { rolledBack } = useIncident();
+    const { url } = usePage();
+    // Mock: ?state=pending (W12b) or ?state=suspended (W12c). TODO(real): project status from API.
+    const stateParam = new URLSearchParams(url.split('?')[1] ?? '').get(
+        'state',
+    );
+    const state: CardState =
+        stateParam === 'pending' || stateParam === 'suspended'
+            ? stateParam
+            : 'normal';
 
     if (!found) {
         return <NotFound slug={slug} />;
@@ -56,16 +70,57 @@ export default function ProjectOverview({ slug }: { slug: string }) {
                   ],
               },
           }
-        : base;
-    const alert = rolled
-        ? undefined
-        : alerts.find((a) => a.open && a.project === project.slug);
+        : state === 'pending'
+          ? {
+                ...base,
+                createdAgo: 'just now',
+                metrics: {
+                    ...base.metrics,
+                    requests: '—',
+                    errorRate: '—',
+                    p95: '—',
+                    requestSeries: [],
+                    errorSeries: [],
+                    p95Series: [],
+                },
+            }
+          : base;
+    const alert =
+        rolled || state === 'pending'
+            ? undefined
+            : alerts.find((a) => a.open && a.project === project.slug);
 
     return (
         <VennAppLayout title="Project overview" project={project}>
             <Head title={`${project.name} · Overview`} />
 
-            <ProductionCard project={project} d={d} rolled={rolled} />
+            {state === 'suspended' && (
+                <Banner
+                    icon="warn"
+                    title="This project is suspended"
+                    className="border border-danger-border bg-danger-surface"
+                    actions={
+                        <>
+                            <Link href="/contact" className={bannerPrimary}>
+                                Contact support
+                            </Link>
+                            <Link href="/terms" className={bannerSecondary}>
+                                Read the terms
+                            </Link>
+                        </>
+                    }
+                >
+                    We paused {project.name} because it may break the acceptable
+                    use rules. Deploys and checks are off until we review it.
+                </Banner>
+            )}
+
+            <ProductionCard
+                project={project}
+                d={d}
+                rolled={rolled}
+                state={state}
+            />
 
             {rolled ? (
                 <div
@@ -106,7 +161,11 @@ export default function ProjectOverview({ slug }: { slug: string }) {
                 ) : alert ? (
                     <section
                         aria-labelledby="active-alert"
-                        className="rounded-card border border-danger-border bg-danger-surface p-[19px]"
+                        className={cn(
+                            'rounded-card border border-danger-border bg-danger-surface p-[19px]',
+                            state === 'suspended' &&
+                                '[&_a]:pointer-events-none [&_a]:opacity-40',
+                        )}
                     >
                         <div className="flex items-center justify-between">
                             <h2
@@ -158,6 +217,14 @@ export default function ProjectOverview({ slug }: { slug: string }) {
                             </Link>
                         </div>
                     </section>
+                ) : state === 'pending' ? (
+                    <section className={cn(card, 'p-[19px]')}>
+                        <h2 className="text-body font-semibold">Alerts</h2>
+                        <p className="mt-4 text-small text-text-body">
+                            Nothing to report yet. An alert opens after 3 failed
+                            checks in a row.
+                        </p>
+                    </section>
                 ) : (
                     <section className={cn(card, 'p-[19px]')}>
                         <h2 className="text-body font-semibold">Alerts</h2>
@@ -183,10 +250,12 @@ function ProductionCard({
     project: p,
     d,
     rolled,
+    state = 'normal',
 }: {
     project: Project;
     d: ProjectDetails;
     rolled: boolean;
+    state?: CardState;
 }) {
     return (
         <section
@@ -208,7 +277,10 @@ function ProductionCard({
                         Repo
                     </a>
                     <DropdownMenu>
-                        <DropdownMenuTrigger className={btnSecondary}>
+                        <DropdownMenuTrigger
+                            disabled={state === 'suspended'}
+                            className={cn(btnSecondary, 'disabled:opacity-40')}
+                        >
                             Visit
                             <Icon name="chev" size={12} />
                         </DropdownMenuTrigger>
@@ -230,12 +302,16 @@ function ProductionCard({
             </div>
 
             <div className="grid gap-6 p-[19px] lg:grid-cols-[300px_1fr] lg:gap-12 xl:gap-28">
-                <ErrorPreview
-                    d={d}
-                    alerting={p.status === 'alert'}
-                    version={p.version}
-                    rolled={rolled}
-                />
+                {state === 'pending' ? (
+                    <PendingPreview />
+                ) : (
+                    <ErrorPreview
+                        d={d}
+                        alerting={p.status === 'alert'}
+                        version={p.version}
+                        rolled={rolled}
+                    />
+                )}
 
                 <dl className="grid content-start gap-y-3.5 text-small sm:grid-cols-2 sm:gap-x-10">
                     <div className="sm:col-span-2">
@@ -255,10 +331,26 @@ function ProductionCard({
                     <div>
                         <dt className="text-caption text-text-muted">Status</dt>
                         <dd className="mt-1">
-                            <StatusDot
-                                status={p.status}
-                                className="text-small font-semibold text-text-strong"
-                            />
+                            {state === 'normal' ? (
+                                <StatusDot
+                                    status={p.status}
+                                    className="text-small font-semibold text-text-strong"
+                                />
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5 font-semibold">
+                                    <span
+                                        className={cn(
+                                            'size-[7px] rounded-full',
+                                            state === 'suspended'
+                                                ? 'bg-danger'
+                                                : 'bg-text-muted',
+                                        )}
+                                    />
+                                    {state === 'suspended'
+                                        ? 'Suspended'
+                                        : 'First check pending'}
+                                </span>
+                            )}
                         </dd>
                     </div>
                     <div>
@@ -302,6 +394,24 @@ function ProductionCard({
                 </span>
             </div>
         </section>
+    );
+}
+
+type CardState = 'normal' | 'pending' | 'suspended';
+
+/** W12b: no checks yet, so no chart. */
+function PendingPreview() {
+    return (
+        <div className="flex min-h-[200px] flex-col rounded-field bg-surface-muted p-3">
+            <p className="text-caption text-text-body">Error rate</p>
+            <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+                <p className="text-body font-semibold">First check pending</p>
+                <p className="mt-1.5 text-caption text-text-muted">
+                    Venn checks this project every 5 minutes. The chart fills in
+                    after the first check.
+                </p>
+            </div>
+        </div>
     );
 }
 

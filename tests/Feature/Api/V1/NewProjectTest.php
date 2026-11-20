@@ -65,3 +65,19 @@ it('renders the phase 2 pages', function (string $url, string $component) {
     ['/monitoring', 'console/monitoring'],
     ['/runtimes', 'console/runtimes'],
 ]);
+
+it('blocks deploys until the email is verified', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->postJson('/api/v1/projects/prj_a1b2c3/deployments', ['environment' => 'production'])
+        ->assertForbidden()->assertJsonPath('message', 'Verify your email to deploy.');
+});
+
+it('renders the phase 3 pages', function (string $url, string $component) {
+    $this->get($url)->assertOk()->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    ['/projects/invoice-desk/metrics', 'console/project-metrics'],
+    ['/projects/invoice-desk/runtimes', 'console/project-runtimes'],
+    ['/projects/invoice-desk/settings', 'console/project-settings'],
+    ['/projects/invoice-desk?state=pending', 'console/project-overview'],
+    ['/projects/invoice-desk?state=suspended', 'console/project-overview'],
+]);

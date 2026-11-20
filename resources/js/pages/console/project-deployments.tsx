@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -10,7 +10,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Banner, bannerSecondary } from '@/components/venn/banner';
 import { Icon } from '@/components/venn/icon';
+import { VerifyBanner } from '@/components/venn/verify-banner';
 import {
     DEPLOY_PAGE,
     getDeployments,
@@ -20,6 +22,7 @@ import {
 import { projects } from '@/data/projects';
 import type { Environment } from '@/data/types';
 import VennAppLayout from '@/layouts/venn/app-layout';
+import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
 
 const statusLabel: Record<DeployStatus, string> = {
@@ -28,6 +31,7 @@ const statusLabel: Record<DeployStatus, string> = {
     superseded: 'Superseded',
     failed: 'Failed',
     building: 'Building',
+    queued: 'In queue',
 };
 
 const btn =
@@ -43,7 +47,20 @@ export default function ProjectDeployments({ slug }: { slug: string }) {
     const [env, setEnv] = useState<'all' | Environment>('all');
     const [status, setStatus] = useState<'all' | DeployStatus>('all');
     const [limit, setLimit] = useState(DEPLOY_PAGE);
+    const [queued, setQueued] = useState<string | null>(null);
+    const timers = useRef<number[]>([]);
     const searchRef = useRef<HTMLInputElement>(null);
+    const { deploys } = useUsage();
+    const { auth } = usePage<{
+        auth: {
+            user: { name: string; email_verified_at: string | null } | null;
+        };
+    }>().props;
+
+    useEffect(
+        () => () => timers.current.forEach((t) => window.clearTimeout(t)),
+        [],
+    );
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -91,7 +108,15 @@ export default function ProjectDeployments({ slug }: { slug: string }) {
 
     const shown = filtered.slice(0, limit);
 
-    /** Deploy palsu: baris Building lalu jadi Live setelah 4 detik. */
+    const setStatusOf = (version: string, s: DeployStatus) =>
+        setRows((r) =>
+            r.map((x) => (x.version === version ? { ...x, status: s } : x)),
+        );
+
+    /**
+     * Mock deploy: W13c queued (2 ahead) → building → live.
+     * TODO(real): POST /api/v1/projects/{id}/deployments returns 202 queued.
+     */
     const deploy = () => {
         const n = rows.filter((r) => r.message === 'Manual deploy').length + 1;
         const version = `v1.9.0-rc${n + 1}`;
@@ -99,28 +124,68 @@ export default function ProjectDeployments({ slug }: { slug: string }) {
             version,
             message: 'Manual deploy',
             environment: 'Staging',
-            status: 'building',
+            status: 'queued',
             branch: 'feature/reports',
             sha: Math.random().toString(16).slice(2, 9),
             when: 'just now',
-            by: 'Fajar',
+            by: auth.user?.name ?? 'Fajar',
         };
         setRows((r) => [row, ...r]);
-        toast(`Deploying ${version} to Staging`);
+        setQueued(version);
 
-        window.setTimeout(() => {
-            setRows((r) =>
-                r.map((x) =>
-                    x.version === version ? { ...x, status: 'live' } : x,
-                ),
-            );
-            toast.success(`${version} is live on Staging`);
+        const t1 = window.setTimeout(() => {
+            setQueued(null);
+            setStatusOf(version, 'building');
+            toast(`Deploying ${version} to Staging`);
         }, 4000);
+        const t2 = window.setTimeout(() => {
+            setStatusOf(version, 'live');
+            toast.success(`${version} is live on Staging`);
+        }, 8000);
+        timers.current = [t1, t2];
     };
+
+    const cancelQueued = () => {
+        timers.current.forEach((t) => window.clearTimeout(t));
+        setRows((r) => r.filter((x) => x.version !== queued));
+        toast(`Cancelled ${queued}`);
+        setQueued(null);
+    };
+
+    const verified = !auth.user || !!auth.user.email_verified_at;
+    const deploysFull = deploys.used >= deploys.limit;
+    const canDeploy = verified && !deploysFull && !queued;
 
     return (
         <VennAppLayout title="Deployments" project={project}>
             <Head title={`${project.name} · Deployments`} />
+
+            <VerifyBanner />
+            {verified && deploysFull && (
+                <Banner icon="warn" title="Daily deploy limit reached">
+                    You&apos;ve used {deploys.used} of {deploys.limit} deploys
+                    today. The limit resets at 00:00 UTC. Monitoring keeps
+                    running.
+                </Banner>
+            )}
+            {queued && (
+                <Banner
+                    icon="clock"
+                    title={`${queued} is waiting in the queue`}
+                    actions={
+                        <button
+                            type="button"
+                            onClick={cancelQueued}
+                            className={bannerSecondary}
+                        >
+                            Cancel deploy
+                        </button>
+                    }
+                >
+                    2 deploys are ahead of it. It starts on its own, usually
+                    within a minute.
+                </Banner>
+            )}
 
             <div className="flex flex-wrap items-center gap-3">
                 <label className="relative min-w-[220px] flex-1 lg:max-w-[434px]">
@@ -179,7 +244,15 @@ export default function ProjectDeployments({ slug }: { slug: string }) {
                 <button
                     type="button"
                     onClick={deploy}
-                    className="ml-auto inline-flex h-10 items-center gap-2.5 rounded-control bg-brand px-4 text-small font-semibold text-brand-fg hover:opacity-90"
+                    disabled={!canDeploy}
+                    title={
+                        !verified
+                            ? 'Verify your email to deploy'
+                            : deploysFull
+                              ? 'Daily deploy limit reached'
+                              : undefined
+                    }
+                    className="ml-auto inline-flex h-10 items-center gap-2.5 rounded-control bg-brand px-4 text-small font-semibold text-brand-fg hover:opacity-90 disabled:opacity-40 disabled:hover:opacity-40"
                 >
                     <Icon name="deploy" size={14} />
                     Deploy
@@ -322,7 +395,9 @@ function DeployState({ status }: { status: DeployStatus }) {
 
     return (
         <span className="inline-flex items-center gap-1.5 text-caption font-medium text-text-body">
-            {status === 'building' ? (
+            {status === 'queued' ? (
+                <span className="size-[7px] rounded-full bg-text-muted" />
+            ) : status === 'building' ? (
                 <span className="size-3 animate-spin rounded-full border-2 border-text-muted border-r-transparent" />
             ) : (
                 <span

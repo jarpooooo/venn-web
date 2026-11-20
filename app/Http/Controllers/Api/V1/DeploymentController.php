@@ -26,7 +26,15 @@ class DeploymentController extends ApiController
     {
         $project = $this->findOr404(Mock::project($project));
 
-        // TODO(real): dispatch Vercel deployment job.
+        // W13d: deploying needs a verified email.
+        if (! $request->user()->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Verify your email to deploy.',
+                'errors' => (object) [],
+            ], 403);
+        }
+
+        // TODO(real): enforce the daily deploy limit (W13b) and dispatch the Vercel job.
         return $this->ok(Mock::queuedDeployment($project, $request->validated()), status: 202);
     }
 
