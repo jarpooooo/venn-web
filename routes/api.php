@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MetricController;
 use App\Http\Controllers\Api\V1\NotificationSettingsController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RuntimeController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function () {
     // Public
     Route::get('health', HealthController::class)->name('health');
+    Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:5,1')->name('reports.store');
 
     // Register + login are Fortify routes (POST /register, POST /login), not API.
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
@@ -68,5 +70,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('settings/account', [AccountSettingsController::class, 'show'])->name('settings.account.show');
         Route::patch('settings/account', [AccountSettingsController::class, 'update'])->name('settings.account.update');
+        Route::delete('settings/account', [AccountSettingsController::class, 'destroy'])->name('settings.account.destroy');
     });
 });

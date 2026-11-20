@@ -189,17 +189,23 @@ function SidebarContent({
                 ))}
 
                 <div className="mt-2.5 flex h-[52px] items-center gap-2 rounded-field bg-surface-muted px-3">
-                    <span className="flex size-[30px] items-center justify-center rounded-full bg-nav-active text-small font-semibold text-nav-active-fg">
-                        {currentUser.initial}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                        <span className="block text-small font-semibold text-text-strong">
-                            {currentUser.name}
+                    <Link
+                        href="/settings/account"
+                        onClick={onNavigate}
+                        className="flex min-w-0 flex-1 items-center gap-2 rounded-control hover:opacity-80"
+                    >
+                        <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-nav-active text-small font-semibold text-nav-active-fg">
+                            {currentUser.initial}
                         </span>
-                        <span className="block truncate text-caption text-text-muted">
-                            {currentUser.note}
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-small font-semibold text-text-strong">
+                                {currentUser.name}
+                            </span>
+                            <span className="block truncate text-caption text-text-muted">
+                                {currentUser.note}
+                            </span>
                         </span>
-                    </span>
+                    </Link>
                     <ThemeToggle className="md:hidden" />
                 </div>
             </div>

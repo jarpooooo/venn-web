@@ -1529,3 +1529,19 @@ Response `200`:
     "meta": {}
 }
 ```
+
+## Real endpoints (phase 4)
+
+These no longer use `Mock.php`:
+
+| Method    | Path                            | Notes                                                                                                                                                                                                                     |
+| --------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET       | `/api/v1/workspaces`            | Workspaces you own.                                                                                                                                                                                                       |
+| POST      | `/api/v1/workspaces`            | `{type, name}`. Slug is made from the name.                                                                                                                                                                               |
+| GET       | `/api/v1/workspaces/{id}`       | 404 for workspaces you don't own.                                                                                                                                                                                         |
+| PATCH     | `/api/v1/workspaces/{id}`       | `{name?, slug?}`. Slug: 3–40 chars, `a-z 0-9 -`, unique. 422 "That URL is taken. Try another one."                                                                                                                        |
+| GET       | `/api/v1/settings/account`      | Your profile, `password_set`, `github`.                                                                                                                                                                                   |
+| PATCH     | `/api/v1/settings/account`      | `{name, email}`. New email → `email_verified=false`, a code is mailed, `meta.next = "verify_email"`.                                                                                                                      |
+| DELETE    | `/api/v1/settings/account`      | `{confirm: "<your email>"}`. Deletes user, workspaces, projects. 204, session ends.                                                                                                                                       |
+| GET / PUT | `/api/v1/notification-settings` | `{in_app: bool, email: bool}`, stored per user.                                                                                                                                                                           |
+| POST      | `/api/v1/reports`               | Public, 5 per minute. `{url, reason: phishing\|malware\|spam\|attack\|illegal\|other, details?, email?}`. Emailed to `MAIL_REPORTS_TO` (default: `MAIL_FROM_ADDRESS`). 201 `{id, status: "received"}`, 503 if mail fails. |

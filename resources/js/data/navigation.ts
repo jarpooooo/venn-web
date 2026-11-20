@@ -40,9 +40,11 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
         title: 'Company',
         links: [
             { label: 'Contact', href: '/contact' },
-            { label: 'About', href: '#' },
-            { label: 'Brand', href: '#' },
-            { label: 'Privacy', href: '#' },
+            { label: 'About', href: '/about' },
+            { label: 'Brand', href: '/brand' },
+            { label: 'Privacy', href: '/privacy' },
+            { label: 'Terms', href: '/terms' },
+            { label: 'Report a project', href: '/report' },
         ],
     },
 ];
@@ -58,7 +60,7 @@ export const appNav: AppNavItem[] = [
 
 export const appNavFooter: AppNavItem[] = [
     { label: 'Help & docs', href: '/docs', icon: 'help' },
-    { label: 'Settings', href: '/settings/profile', icon: 'cog' },
+    { label: 'Settings', href: '/settings/workspace', icon: 'cog' },
 ];
 
 // Sidebar mode proyek (W12-W14)

@@ -115,4 +115,8 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    | Where W25 "Report a project" submissions go. Defaults to the sender address.
+    */
+    'reports_to' => env('MAIL_REPORTS_TO', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
 ];

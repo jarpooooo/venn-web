@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -39,24 +38,12 @@ class CreateNewUser implements CreatesNewUsers
             $user->workspaces()->create([
                 'type' => 'personal',
                 'name' => $user->name,
-                'slug' => $this->uniqueSlug($user->name),
+                'slug' => Workspace::uniqueSlug($user->name),
             ]);
 
             $user->notificationSetting()->create(['in_app' => true, 'email' => true]);
 
             return $user;
         });
-    }
-
-    private function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'workspace';
-        $slug = $base;
-
-        while (Workspace::where('slug', $slug)->exists()) {
-            $slug = $base.'-'.Str::lower(Str::random(4));
-        }
-
-        return $slug;
     }
 }

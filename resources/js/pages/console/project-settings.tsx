@@ -1,13 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { ConfirmDeleteDialog } from '@/components/venn/confirm-delete-dialog';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Icon } from '@/components/venn/icon';
+    SettingsRow as Row,
+    SettingsSection as Section,
+} from '@/components/venn/settings-section';
 import { Switch } from '@/components/venn/switch';
 import { projectSource } from '@/data/project-pages';
 import { projects } from '@/data/projects';
@@ -17,8 +15,6 @@ import { cn } from '@/lib/utils';
 import { ProjectNotFound } from './project-runtimes';
 
 const INTERVALS = [1, 5, 10, 30] as const;
-const btnSecondary =
-    'inline-flex h-8 items-center rounded-control border border-line-strong bg-surface px-3 text-small font-semibold hover:bg-surface-muted';
 
 /**
  * W24 Project settings + W24b Delete project dialog.
@@ -196,154 +192,24 @@ export default function ProjectSettings({ slug }: { slug: string }) {
                 </Section>
             </div>
 
-            <DeleteDialog
+            <ConfirmDeleteDialog
                 open={confirmOpen}
                 onOpenChange={setConfirmOpen}
-                name={project.name}
-                domain={project.domain}
+                title={`Delete ${project.name}?`}
+                body={`This removes the project, its checks, incidents and all deploys. The address ${project.domain} goes offline.`}
+                confirmText={project.name}
+                action="Delete project"
+                onConfirm={() =>
+                    // TODO(real): DELETE /api/v1/projects/{id}
+                    new Promise<void>((done) =>
+                        window.setTimeout(() => {
+                            toast.success(`${project.name} deleted`);
+                            router.visit('/projects');
+                            done();
+                        }, 500),
+                    )
+                }
             />
         </VennAppLayout>
-    );
-}
-
-function DeleteDialog({
-    open,
-    onOpenChange,
-    name,
-    domain,
-}: {
-    open: boolean;
-    onOpenChange: (v: boolean) => void;
-    name: string;
-    domain: string;
-}) {
-    const [typed, setTyped] = useState('');
-    const [busy, setBusy] = useState(false);
-    const ok = typed === name;
-
-    const remove = () => {
-        if (!ok) {
-            return;
-        }
-
-        setBusy(true);
-        // TODO(real): DELETE /api/v1/projects/{id}
-        window.setTimeout(() => {
-            toast.success(`${name} deleted`);
-            router.visit('/projects');
-        }, 500);
-    };
-
-    return (
-        <Dialog
-            open={open}
-            onOpenChange={(v) => {
-                if (!busy) {
-                    onOpenChange(v);
-                    setTyped('');
-                }
-            }}
-        >
-            <DialogContent className="max-w-[440px] gap-0 p-[17px]">
-                <DialogTitle className="text-h4 font-bold">
-                    Delete {name}?
-                </DialogTitle>
-                <DialogDescription className="mt-3 text-small text-text-body">
-                    This removes the project, its checks, incidents and all
-                    deploys. The address {domain} goes offline.
-                </DialogDescription>
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        remove();
-                    }}
-                >
-                    <label
-                        htmlFor="confirm-name"
-                        className="mt-4 block text-caption font-medium text-text-body"
-                    >
-                        Type {name} to confirm
-                    </label>
-                    <input
-                        id="confirm-name"
-                        autoFocus
-                        autoComplete="off"
-                        value={typed}
-                        onChange={(e) => setTyped(e.target.value)}
-                        className="mt-2 h-10 w-full rounded-field border border-line-strong bg-surface px-3 text-body focus:ring-2 focus:ring-ring focus:outline-none"
-                    />
-                    <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-                        <span className="text-caption text-text-muted">
-                            Esc cancels
-                        </span>
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={() => onOpenChange(false)}
-                                className={btnSecondary}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={!ok || busy}
-                                className="inline-flex h-8 items-center gap-2 rounded-control bg-danger px-3 text-small font-semibold text-white hover:opacity-90 disabled:opacity-40"
-                            >
-                                {busy && (
-                                    <Icon
-                                        name="refresh"
-                                        size={14}
-                                        className="animate-spin"
-                                    />
-                                )}
-                                Delete project
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function Section({
-    title,
-    body,
-    children,
-}: {
-    title: string;
-    body: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <section className="grid gap-4 md:grid-cols-[320px_1fr] md:gap-8">
-            <div>
-                <h2 className="text-body font-semibold">{title}</h2>
-                <p className="mt-1 text-small text-text-muted">{body}</p>
-            </div>
-            <div className="divide-y divide-line rounded-card border border-line bg-surface">
-                {children}
-            </div>
-        </section>
-    );
-}
-
-function Row({
-    label,
-    hint,
-    children,
-}: {
-    label: string;
-    hint?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-[15px] py-2.5">
-            <div>
-                <p className="text-body font-medium">{label}</p>
-                {hint && <p className="text-caption text-text-muted">{hint}</p>}
-            </div>
-            {children}
-        </div>
     );
 }

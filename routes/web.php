@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ConsoleSettingsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -48,6 +49,19 @@ Route::get('/alerts/{id}', fn (string $id) => Inertia::render('console/incident'
 Route::get('/docs/{slug?}', fn (string $slug = 'your-first-project') => Inertia::render('site/docs', ['slug' => $slug]))
     ->where('slug', '[a-z0-9-]+')
     ->name('docs');
+
+// Info & legal (W19-W22), report form (W25)
+Route::inertia('/about', 'site/about')->name('about');
+Route::inertia('/brand', 'site/brand')->name('brand');
+Route::get('/privacy', fn () => Inertia::render('site/legal', ['page' => 'privacy']))->name('privacy');
+Route::get('/terms', fn () => Inertia::render('site/legal', ['page' => 'terms']))->name('terms');
+Route::inertia('/report', 'site/report')->name('report');
+
+// W18 workspace settings, W23 account (real data; unverified users allowed)
+Route::middleware('auth')->group(function () {
+    Route::get('/settings/workspace', [ConsoleSettingsController::class, 'workspace'])->name('console.settings.workspace');
+    Route::get('/settings/account', [ConsoleSettingsController::class, 'account'])->name('console.settings.account');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Fortify home. Verified users land on Projects (W11).

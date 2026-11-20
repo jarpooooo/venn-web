@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import {
     GithubButton,
@@ -124,8 +124,21 @@ export default function SignUp() {
             </form>
 
             <p className="mx-auto mt-3.5 max-w-[300px] text-center text-caption text-text-muted">
-                By creating an account, you agree to the Terms and Privacy
-                Policy.
+                By creating an account, you agree to the{' '}
+                <Link
+                    href="/terms"
+                    className="underline hover:text-text-strong"
+                >
+                    Terms
+                </Link>{' '}
+                and{' '}
+                <Link
+                    href="/privacy"
+                    className="underline hover:text-text-strong"
+                >
+                    Privacy Policy
+                </Link>
+                .
             </p>
 
             <SwitchLine

@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Http;
 beforeEach(function () {
     $this->user = User::factory()->create();
     Http::fake(); // URL monitor reachability check (RespondingUrl)
+    // Workspaces are real now: give the user one with a known id.
+    $this->user->workspaces()->forceCreate(['public_id' => 'wsp_p3n8x1', 'owner_id' => $this->user->id, 'type' => 'personal', 'name' => 'Raka', 'slug' => 'raka']);
 });
 
 function api(string $path): string
