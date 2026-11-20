@@ -17,6 +17,11 @@ Route::inertia('/start', 'account/start')->name('account.start');
 
 // Dashboard (mock data)
 Route::inertia('/projects', 'console/projects')->name('console.projects');
+// W11f/W11g: must come before /projects/{slug}
+Route::inertia('/projects/new', 'console/new-project')->name('console.projects.new');
+Route::inertia('/deployments', 'console/deployments')->name('console.deployments');
+Route::inertia('/monitoring', 'console/monitoring')->name('console.monitoring');
+Route::inertia('/runtimes', 'console/runtimes')->name('console.runtimes');
 Route::get('/projects/{slug}', fn (string $slug) => Inertia::render('console/project-overview', ['slug' => $slug]))
     ->where('slug', '[a-z0-9-]+')
     ->name('console.project');

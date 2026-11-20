@@ -29,6 +29,14 @@ class ProjectController extends ApiController
 
     public function store(StoreProjectRequest $request): JsonResponse
     {
+        // W11i: deploying needs a verified email; monitoring a URL does not.
+        if ($request->validated('source') === 'github' && ! $request->user()->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Verify your email to deploy.',
+                'errors' => (object) [],
+            ], 403);
+        }
+
         // TODO(real): create project, default alert rule, first deploy via Vercel API.
         return $this->ok(Mock::newProject($request->validated()), status: 201);
     }

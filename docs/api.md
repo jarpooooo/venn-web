@@ -360,6 +360,8 @@ Response `200`:
 
 `source=github` needs `repo` + `branch`. `source=url` needs `url` + `interval_minutes` (1|5|10|30). Default alert rule: 3 failed checks in a row.
 
+Real checks on `url` (even though the rest is mock): private or local addresses (localhost, 10/8, 172.16/12, 192.168/16, 127/8, link-local, ::1, *.local) fail with 422 "Private or local addresses can't be monitored."; a URL that gives no HTTP answer within 5 s fails with 422 "That URL didn't respond. Check it and try again." `source=github` needs a verified email, else 403 "Verify your email to deploy." `name` is a display name (letters, numbers, spaces, `.-_`).
+
 Request:
 
 ```json

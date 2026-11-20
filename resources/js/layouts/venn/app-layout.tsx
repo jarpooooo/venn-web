@@ -27,6 +27,7 @@ import {
 } from '@/data/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useIncident } from '@/lib/mock-incident';
+import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
 
 type AppLayoutProps = {
@@ -178,6 +179,7 @@ function SidebarContent({
             </nav>
 
             <div className="mt-auto flex flex-col gap-0.5">
+                <UsageBlock />
                 {appNavFooter.map((item) => (
                     <NavItem
                         key={item.href}
@@ -201,6 +203,50 @@ function SidebarContent({
                     <ThemeToggle className="md:hidden" />
                 </div>
             </div>
+        </div>
+    );
+}
+
+/** Sidebar usage (W11c+): shared Vercel account limits. Red when full (W11h). */
+function UsageBlock() {
+    const u = useUsage();
+
+    return (
+        <div className="mb-3 flex flex-col gap-3 px-0">
+            {[u.projects, u.deploys, u.oneMinute].map((row) => {
+                const full = row.used >= row.limit;
+
+                return (
+                    <div key={row.label} className="flex flex-col gap-1.5">
+                        <div className="flex items-start justify-between text-small">
+                            <span className="text-text-muted">{row.label}</span>
+                            <span
+                                className={cn(
+                                    'font-medium',
+                                    full && row.limit > 1
+                                        ? 'text-danger'
+                                        : 'text-text-strong',
+                                )}
+                            >
+                                {row.used} of {row.limit}
+                            </span>
+                        </div>
+                        <div className="h-1 overflow-hidden rounded-[2px] bg-line">
+                            <div
+                                className={cn(
+                                    'h-full',
+                                    full && row.limit > 1
+                                        ? 'bg-danger'
+                                        : 'bg-brand',
+                                )}
+                                style={{
+                                    width: `${Math.min(100, (row.used / row.limit) * 100)}%`,
+                                }}
+                            />
+                        </div>
+                    </div>
+                );
+            })}
         </div>
     );
 }
@@ -240,13 +286,19 @@ function NavItem({
     );
 }
 
-/** Tombol New (Ctrl N): menu tambah proyek. */
+/** Tombol New (Ctrl N): menu tambah proyek. Disabled at the project limit (W11h). */
 function NewMenu() {
     const [open, setOpen] = useState(false);
+    const { projects: p } = useUsage();
+    const full = p.used >= p.limit;
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+            if (
+                !full &&
+                (e.ctrlKey || e.metaKey) &&
+                e.key.toLowerCase() === 'n'
+            ) {
                 e.preventDefault();
                 setOpen(true);
             }
@@ -254,11 +306,15 @@ function NewMenu() {
         window.addEventListener('keydown', onKey);
 
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [full]);
 
     return (
         <DropdownMenu open={open} onOpenChange={setOpen}>
-            <DropdownMenuTrigger className="inline-flex h-[33px] items-center gap-2 rounded-field px-2 text-body font-medium hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <DropdownMenuTrigger
+                disabled={full}
+                title={full ? 'Project limit reached' : undefined}
+                className="inline-flex h-[33px] items-center gap-2 rounded-field px-2 text-body font-medium hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 disabled:hover:bg-transparent"
+            >
                 <Icon name="plus" size={16} />
                 <span className="hidden sm:inline">New</span>
                 <span className="hidden text-caption font-medium text-text-muted lg:inline">
@@ -270,6 +326,12 @@ function NewMenu() {
                     <Link href="/projects/new?source=github">
                         <Icon name="github" size={16} />
                         Import from GitHub
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/projects/new?source=url">
+                        <Icon name="activity" size={16} />
+                        Monitor a URL
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

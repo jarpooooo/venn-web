@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
+    Http::fake(); // URL monitor reachability check (RespondingUrl)
 });
 
 function api(string $path): string

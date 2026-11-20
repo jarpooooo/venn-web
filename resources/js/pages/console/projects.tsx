@@ -8,6 +8,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Banner, bannerSecondary } from '@/components/venn/banner';
+import { VerifyBanner } from '@/components/venn/verify-banner';
 import { Icon } from '@/components/venn/icon';
 import { Sparkline, StatusDot } from '@/components/venn/status';
 import { alerts } from '@/data/alerts';
@@ -16,6 +18,7 @@ import { health, projects } from '@/data/projects';
 import type { Environment, Project, ProjectStatus } from '@/data/types';
 import VennAppLayout from '@/layouts/venn/app-layout';
 import { useIncident } from '@/lib/mock-incident';
+import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
 
 type View = 'grid' | 'list';
@@ -41,8 +44,34 @@ export default function Projects() {
     return (
         <VennAppLayout title="Projects">
             <Head title="Projects" />
+            <VerifyBanner />
+            <LimitBanner />
             {list.length === 0 ? <EmptyState /> : <Overview items={list} />}
         </VennAppLayout>
+    );
+}
+
+/** W11h: project limit of the shared Vercel account. */
+function LimitBanner() {
+    const { projects: p } = useUsage();
+
+    if (p.used < p.limit) {
+        return null;
+    }
+
+    return (
+        <Banner
+            icon="warn"
+            title="Project limit reached"
+            actions={
+                <a href="#projects-h" className={bannerSecondary}>
+                    Manage projects
+                </a>
+            }
+        >
+            You&apos;re using {p.used} of {p.limit} projects. Delete one to add
+            another.
+        </Banner>
     );
 }
 

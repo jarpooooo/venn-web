@@ -59,6 +59,11 @@
     --color-tag-fixed-fg: var(--venn-tag-fixed-fg);
     --color-note-border: var(--venn-note-border);
     --color-log-warn: var(--venn-log-warn);
+    --color-uptime-up: var(--venn-uptime-up);
+    --color-uptime-degraded: var(--venn-uptime-degraded);
+    --color-warn-surface: var(--venn-warn-surface);
+    --color-warn-border: var(--venn-warn-border);
+    --color-warn-fg: var(--venn-warn-fg);
     --color-step-active: var(--venn-step-active);
     --color-success: var(--venn-success);
     --color-danger: var(--venn-danger);
@@ -166,6 +171,12 @@
     --venn-tag-fixed-fg: #a02828;
     --venn-note-border: #a9d8d5;
     --venn-log-warn: #8a6a00;
+    /* W11c uptime bars, W11e notice */
+    --venn-uptime-up: #5aa9ae;
+    --venn-uptime-degraded: #b7791f;
+    --venn-warn-surface: #fff8e6;
+    --venn-warn-border: #e8c766;
+    --venn-warn-fg: #6b4e00;
 
     --venn-band-check: #2fa4b5;
     --venn-step-active: #262752;
@@ -253,6 +264,11 @@
     --venn-tag-fixed-fg: #ff8a8a;
     --venn-note-border: #1f5a5e;
     --venn-log-warn: #ffde59;
+    --venn-uptime-up: #3f9aa0;
+    --venn-uptime-degraded: #d19a3a;
+    --venn-warn-surface: #2e2a14;
+    --venn-warn-border: #6b5a1a;
+    --venn-warn-fg: #ffde59;
 
     --venn-band: #1e2040;
     --venn-band-title: #f2f3fa;
