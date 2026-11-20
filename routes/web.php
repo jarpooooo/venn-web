@@ -7,9 +7,10 @@ Route::inertia('/', 'site/landing')->name('home');
 Route::inertia('/download', 'site/download')->name('download');
 Route::inertia('/changelog', 'site/changelog')->name('changelog');
 Route::inertia('/contact', 'site/contact')->name('contact');
-// Akun (mock frontend, belum pakai Fortify)
-Route::inertia('/signin', 'account/signin')->name('account.signin');
-Route::inertia('/signup', 'account/signup')->name('account.signup');
+// Akun: sign in / sign up / reset / verify are Fortify routes (/login, /register,
+// /forgot-password, /reset-password, /email/verify) rendering the Venn pages.
+Route::redirect('/signin', '/login')->name('account.signin');
+Route::redirect('/signup', '/register')->name('account.signup');
 Route::redirect('/verify', '/email/verify')->name('account.verify');
 Route::inertia('/workspace', 'account/workspace')->name('account.workspace');
 Route::inertia('/start', 'account/start')->name('account.start');
@@ -38,7 +39,8 @@ Route::get('/docs/{slug?}', fn (string $slug = 'your-first-project') => Inertia:
     ->name('docs');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    // Fortify home. Verified users land on Projects (W11).
+    Route::redirect('dashboard', '/projects')->name('dashboard');
 });
 
 require __DIR__.'/settings.php';

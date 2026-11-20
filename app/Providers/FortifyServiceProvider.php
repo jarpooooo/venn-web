@@ -48,27 +48,29 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
+        // Venn screens (Figma W06–W08) replace the starter kit auth pages.
+        Fortify::loginView(fn (Request $request) => Inertia::render('account/signin', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
+        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('account/reset-password', [
             'email' => $request->email,
             'token' => $request->route('token'),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
+        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('account/forgot-password', [
             'status' => $request->session()->get('status'),
         ]));
 
         // W08: 6-digit code page, not the starter kit's link page.
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('account/verify', [
             'status' => $request->session()->get('status'),
+            'mailFailed' => (bool) $request->session()->pull('verification_mail_failed', false),
         ]));
 
-        Fortify::registerView(fn () => Inertia::render('auth/register', [
+        Fortify::registerView(fn () => Inertia::render('account/signup', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 

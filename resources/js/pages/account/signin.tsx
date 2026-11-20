@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import {
     GithubButton,
@@ -8,46 +8,44 @@ import {
     TextField,
 } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import {
-    checkCredentials,
-    DEMO_USER,
-    isEmail,
-    writeSession,
-} from '@/lib/mock-auth';
+import { DEMO_USER, isEmail, writeSession } from '@/lib/mock-auth';
 
-/** W06 Sign in + W06b error state. */
-export default function SignIn() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
+/** W06 Sign in + W06b error state. Real: Fortify POST /login. */
+export default function SignIn({ status }: { status?: string }) {
+    const form = useForm({ email: '', password: '', remember: true });
+    const [clientError, setClientError] = useState<string | null>(null);
+
+    // Fortify puts both "wrong credentials" and throttling on `email`.
+    const serverError = form.errors.email ?? form.errors.password;
+    const error =
+        clientError ??
+        (serverError
+            ? serverError.startsWith('Too many')
+                ? serverError
+                : 'Wrong email or password.'
+            : null);
+    const failed = error !== null;
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
 
-        if (!isEmail(email) || !password) {
-            setError('Enter your email and password.');
+        if (!isEmail(form.data.email) || !form.data.password) {
+            setClientError('Enter your email and password.');
 
             return;
         }
 
-        setLoading(true);
-        // Jeda kecil supaya terasa seperti request.
-        window.setTimeout(() => {
-            setLoading(false);
-
-            if (!checkCredentials(email, password)) {
-                setError('Wrong email or password.');
-
-                return;
-            }
-
-            writeSession({ email: email.trim().toLowerCase() });
-            router.visit('/workspace');
-        }, 500);
+        form.transform((d) => ({ ...d, email: d.email.trim().toLowerCase() }));
+        form.post('/login', { onFinish: () => form.reset('password') });
     };
 
-    const failed = error !== null;
+    const change =
+        (k: 'email' | 'password') =>
+        (e: React.ChangeEvent<HTMLInputElement>) => {
+            form.setData(k, e.target.value);
+            form.clearErrors();
+            setClientError(null);
+        };
 
     return (
         <VennAuthLayout
@@ -56,8 +54,18 @@ export default function SignIn() {
         >
             <Head title="Sign in" />
 
+            {status && (
+                <p
+                    role="status"
+                    className="mb-5 rounded-field border border-line bg-surface-subtle px-3.5 py-2.5 text-center text-caption text-success"
+                >
+                    {status}
+                </p>
+            )}
+
             <GithubButton
                 onClick={() => {
+                    // TODO(real): GitHub OAuth. Still the mock flow.
                     writeSession({
                         name: DEMO_USER.name,
                         email: DEMO_USER.email,
@@ -76,11 +84,8 @@ export default function SignIn() {
                     type="email"
                     autoComplete="email"
                     placeholder={DEMO_USER.email}
-                    value={email}
-                    onChange={(e) => {
-                        setEmail(e.target.value);
-                        setError(null);
-                    }}
+                    value={form.data.email}
+                    onChange={change('email')}
                     error={failed}
                 />
                 <TextField
@@ -88,22 +93,23 @@ export default function SignIn() {
                     type="password"
                     autoComplete="current-password"
                     placeholder="••••••••••"
-                    value={password}
-                    onChange={(e) => {
-                        setPassword(e.target.value);
-                        setError(null);
-                    }}
+                    value={form.data.password}
+                    onChange={change('password')}
                     error={error ?? undefined}
                     aside={
                         <Link
-                            href="#"
+                            href="/forgot-password"
                             className="text-caption font-medium text-text-strong underline"
                         >
                             {failed ? 'Reset password' : 'Forgot?'}
                         </Link>
                     }
                 />
-                <PrimaryButton type="submit" loading={loading} className="mt-1">
+                <PrimaryButton
+                    type="submit"
+                    loading={form.processing}
+                    className="mt-1"
+                >
                     Sign in
                 </PrimaryButton>
             </form>
@@ -111,7 +117,7 @@ export default function SignIn() {
             <SwitchLine
                 text="New to Venn?"
                 link="Create an account"
-                href="/signup"
+                href="/register"
             />
         </VennAuthLayout>
     );

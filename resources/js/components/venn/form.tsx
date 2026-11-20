@@ -10,6 +10,8 @@ export function TextField({
     hint,
     error,
     aside,
+    trailing,
+    below,
     className,
     ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & {
@@ -18,6 +20,10 @@ export function TextField({
     /** true = kotak merah tanpa pesan; string = kotak merah + pesan */
     error?: string | boolean;
     aside?: React.ReactNode;
+    /** Inside the field on the right, e.g. a Show button (W06d). */
+    trailing?: React.ReactNode;
+    /** Between the field and the message, e.g. a strength meter (W06d). */
+    below?: React.ReactNode;
 }) {
     const id = useId();
     const msg = typeof error === 'string' ? error : undefined;
@@ -33,18 +39,27 @@ export function TextField({
                 </label>
                 {aside}
             </div>
-            <input
-                id={id}
-                aria-invalid={!!error}
-                aria-describedby={
-                    msg ? `${id}-err` : hint ? `${id}-hint` : undefined
-                }
-                {...input}
-                className={cn(
-                    'mt-2 h-10 w-full rounded-field border bg-surface px-3.5 text-body text-text-strong placeholder:text-text-muted focus:ring-2 focus:ring-ring focus:outline-none',
-                    error ? 'border-danger' : 'border-line-strong',
+            <div className="relative mt-2">
+                <input
+                    id={id}
+                    aria-invalid={!!error}
+                    aria-describedby={
+                        msg ? `${id}-err` : hint ? `${id}-hint` : undefined
+                    }
+                    {...input}
+                    className={cn(
+                        'h-10 w-full rounded-field border bg-surface px-3.5 text-body text-text-strong placeholder:text-text-muted focus:ring-2 focus:ring-ring focus:outline-none',
+                        error ? 'border-danger' : 'border-line-strong',
+                        trailing && 'pr-16',
+                    )}
+                />
+                {trailing && (
+                    <div className="absolute inset-y-0 right-3.5 flex items-center">
+                        {trailing}
+                    </div>
                 )}
-            />
+            </div>
+            {below}
             {msg ? (
                 <p id={`${id}-err`} className="mt-2 text-caption text-danger">
                     {msg}

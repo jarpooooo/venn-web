@@ -131,7 +131,7 @@ export default function SignUp() {
             <SwitchLine
                 text="Already have an account?"
                 link="Sign in"
-                href="/signin"
+                href="/login"
             />
         </VennAuthLayout>
     );

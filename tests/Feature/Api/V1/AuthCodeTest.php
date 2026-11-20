@@ -112,3 +112,32 @@ it('logs out the session', function () {
     $this->actingAs(User::factory()->create())->postJson('/api/v1/auth/logout')->assertNoContent();
     $this->assertGuest('web');
 });
+
+it('keeps the account and flags the verify page when the code mail fails', function () {
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP down'));
+
+    $this->post(route('register.store'), [
+        'name' => 'Raka', 'email' => 'raka@venn.dev',
+        'password' => 'password', 'password_confirmation' => 'password',
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'raka@venn.dev')->exists())->toBeTrue();
+
+    $this->get(route('verification.notice'))
+        ->assertInertia(fn ($page) => $page->component('account/verify')->where('mailFailed', true));
+});
+
+it('returns 503 when resending fails', function () {
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP down'));
+
+    $this->actingAs(userWithCode())->postJson('/api/v1/auth/resend-code')
+        ->assertStatus(503)->assertJsonStructure(['message', 'errors']);
+});
+
+it('renders the Venn auth pages', function (string $route, string $component) {
+    $this->get(route($route))->assertInertia(fn ($page) => $page->component($component));
+})->with([
+    ['login', 'account/signin'],
+    ['register', 'account/signup'],
+    ['password.request', 'account/forgot-password'],
+]);

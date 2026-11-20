@@ -59,8 +59,11 @@ class AuthController extends ApiController
     {
         $user = $request->user();
 
-        if (! $user->hasVerifiedEmail()) {
-            $issue($user);
+        if (! $user->hasVerifiedEmail() && ! $issue($user)) {
+            return response()->json([
+                'message' => "We couldn't send the email. Try again in a moment.",
+                'errors' => (object) [],
+            ], 503);
         }
 
         return $this->noContent();

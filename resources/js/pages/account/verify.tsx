@@ -3,6 +3,7 @@ import { OTPInput, type SlotProps } from 'input-otp';
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { PrimaryButton } from '@/components/venn/form';
+import { Icon } from '@/components/venn/icon';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
 import { api, isApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -10,15 +11,33 @@ import { cn } from '@/lib/utils';
 // Server allows 1 resend per minute.
 const RESEND_SECONDS = 60;
 
-/** W08 Verify email + W08b wrong code. Real: /api/v1/auth/verify-email. */
-export default function Verify() {
+/** Dark toast from W08c / W08d. */
+function notify(message: string, icon: 'check' | 'clock') {
+    toast(message, {
+        icon: <Icon name={icon} size={16} />,
+        position: 'bottom-center',
+        className: '!bg-brand !text-brand-fg !border-0 !rounded-[10px]',
+    });
+}
+
+/**
+ * W08 Verify email, W08b wrong code, W08c code resent, W08d wait a minute,
+ * W08e email failed. Real: /api/v1/auth/verify-email and /resend-code.
+ */
+export default function Verify({
+    mailFailed = false,
+}: {
+    mailFailed?: boolean;
+}) {
     const { auth } = usePage<{ auth: { user: { email: string } | null } }>()
         .props;
     const email = auth.user?.email ?? 'your email';
+    const [failed, setFailed] = useState(mailFailed);
     const [code, setCode] = useState('');
     const [wrong, setWrong] = useState(false);
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [sending, setSending] = useState(false);
     const [cooldown, setCooldown] = useState(0);
 
     useEffect(() => {
@@ -41,7 +60,7 @@ export default function Verify() {
             .then(() => router.visit('/workspace'))
             .catch((e: unknown) => {
                 if (isApiError(e) && e.status === 401) {
-                    router.visit('/signup');
+                    router.visit('/login');
 
                     return;
                 }
@@ -62,25 +81,77 @@ export default function Verify() {
     };
 
     const resend = () => {
-        setCode('');
-        setWrong(false);
-        setCooldown(RESEND_SECONDS);
+        if (cooldown > 0) {
+            notify('Wait a minute before asking for a new code.', 'clock');
+
+            return;
+        }
+
+        setSending(true);
         api('POST', 'auth/resend-code')
-            .then(() => toast.success(`New code sent to ${email}`))
-            .catch((e: unknown) =>
-                toast.error(
-                    isApiError(e) && e.status === 429
-                        ? 'Wait a minute before asking for a new code.'
-                        : 'Could not send a new code. Try again.',
-                ),
-            );
+            .then(() => {
+                setFailed(false);
+                setCode('');
+                setWrong(false);
+                setCooldown(RESEND_SECONDS);
+                notify(`New code sent to ${email}`, 'check');
+            })
+            .catch((e: unknown) => {
+                if (isApiError(e) && e.status === 429) {
+                    setCooldown(RESEND_SECONDS);
+                    notify(
+                        'Wait a minute before asking for a new code.',
+                        'clock',
+                    );
+                } else {
+                    setFailed(true);
+                }
+            })
+            .finally(() => setSending(false));
     };
+
+    const changeEmail = () => {
+        // Sign out of the unverified account, then start over.
+        router.post(
+            '/logout',
+            {},
+            { onSuccess: () => router.visit('/register') },
+        );
+    };
+
+    if (failed) {
+        return (
+            <VennAuthLayout
+                title="We couldn't send the email"
+                description="Your account is saved, but the code didn't go out. Try again in a moment."
+                back={{ label: 'Back to sign up', href: '/register' }}
+                footnote={null}
+            >
+                <Head title="Email failed" />
+
+                <PrimaryButton type="button" loading={sending} onClick={resend}>
+                    Try again
+                </PrimaryButton>
+
+                <p className="mt-6 text-center text-small text-text-muted">
+                    Wrong address?{' '}
+                    <button
+                        type="button"
+                        onClick={changeEmail}
+                        className="font-semibold text-text-strong hover:underline"
+                    >
+                        Change email
+                    </button>
+                </p>
+            </VennAuthLayout>
+        );
+    }
 
     return (
         <VennAuthLayout
             title="Check your email"
             description={<>Enter the 6-digit code we sent to {email}.</>}
-            back={{ label: 'Back to sign up', href: '/signup' }}
+            back={{ label: 'Back to sign up', href: '/register' }}
             footnote="The code expires in 10 minutes."
         >
             <Head title="Verify email" />
@@ -132,10 +203,14 @@ export default function Verify() {
                 <button
                     type="button"
                     onClick={resend}
-                    disabled={cooldown > 0}
-                    className="font-semibold text-text-strong hover:underline disabled:text-text-muted disabled:no-underline"
+                    disabled={sending}
+                    aria-disabled={cooldown > 0}
+                    className={cn(
+                        'font-semibold text-text-strong hover:underline',
+                        cooldown > 0 && 'opacity-40 hover:no-underline',
+                    )}
                 >
-                    {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+                    Resend code
                 </button>
             </p>
         </VennAuthLayout>

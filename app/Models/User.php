@@ -63,7 +63,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** Venn verifies with a 6-digit code, not a signed link (Figma W08). */
     public function sendEmailVerificationNotification(): void
     {
-        app(IssueVerificationCode::class)($this);
+        $sent = app(IssueVerificationCode::class)($this);
+
+        // W08e: the verify page reads (and clears) this flag.
+        if (! $sent && app()->bound('session')) {
+            session()->put('verification_mail_failed', true);
+        }
     }
 
     /** @return HasMany<Workspace, $this> */
