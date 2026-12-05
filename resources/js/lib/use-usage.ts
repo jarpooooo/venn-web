@@ -1,24 +1,25 @@
 import { usePage } from '@inertiajs/react';
-import { usage } from '@/data/workspace';
+import type { ConsoleShared, Usage } from '@/types/console';
 
-/**
- * Workspace usage against the shared Vercel account limits.
- * Mock switches on any dashboard URL:
- * - `?limit=1`      project limit reached (W11h)
- * - `?deploys=full` daily deploy limit reached (W13b)
- * TODO(real): read from /api/v1/me or a usage endpoint.
- */
-export function useUsage() {
-    const { url } = usePage();
-    const q = new URLSearchParams(url.split('?')[1] ?? '');
+const EMPTY: Usage = {
+    projects: { used: 0, limit: 5 },
+    deploys: { used: 0, limit: 10, resets_at: '' },
+    fast_checks: { used: 0, limit: 1 },
+};
+
+/** Real workspace usage from shared props (WorkspaceLimits on the server). */
+export function useUsage(): Usage {
+    const { console } = usePage<{ console: ConsoleShared }>().props;
+
+    return console?.usage ?? EMPTY;
+}
+
+/** Project switcher list and open-alert count from shared props. */
+export function useConsole() {
+    const { console } = usePage<{ console: ConsoleShared }>().props;
 
     return {
-        ...usage,
-        projects: q.has('limit')
-            ? { ...usage.projects, used: usage.projects.limit }
-            : usage.projects,
-        deploys: q.has('deploys')
-            ? { ...usage.deploys, used: usage.deploys.limit }
-            : usage.deploys,
+        projects: console?.projects ?? [],
+        openIncidents: console?.openIncidents ?? 0,
     };
 }

@@ -3,17 +3,28 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Banner, bannerSecondary } from '@/components/venn/banner';
 import { Icon } from '@/components/venn/icon';
-import { githubAccount, repos, usage, type Repo } from '@/data/workspace';
 import VennAppLayout from '@/layouts/venn/app-layout';
 import { api, isApiError } from '@/lib/api';
 import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
+import { ago } from '@/types/console';
 import { VerifyBanner } from '@/components/venn/verify-banner';
+
+// MOCK: the repo list is sample data until GitHub OAuth exists (Mock::repos).
+type Repo = {
+    name: string;
+    owner: string;
+    full_name: string;
+    language: string;
+    updated_at: string;
+    supported: boolean;
+    imported: boolean;
+};
 
 type Source = 'github' | 'url';
 
 /** /projects/new: W11g Monitor a URL (+ W11j/W11k errors), W11f Import from GitHub. */
-export default function NewProject() {
+export default function NewProject({ repos }: { repos: Repo[] }) {
     const { url } = usePage();
     const source: Source =
         new URLSearchParams(url.split('?')[1] ?? '').get('source') === 'github'
@@ -47,7 +58,7 @@ export default function NewProject() {
                 </Banner>
             )}
             {source === 'github' ? (
-                <ImportFromGithub disabled={full} />
+                <ImportFromGithub disabled={full} repos={repos} />
             ) : (
                 <MonitorUrl disabled={full} />
             )}
@@ -91,7 +102,8 @@ function MonitorUrl({ disabled }: { disabled: boolean }) {
         Partial<Record<'name' | 'url', string>>
     >({});
     const [busy, setBusy] = useState(false);
-    const oneMinuteFull = usage.oneMinute.used >= usage.oneMinute.limit;
+    const { fast_checks: fast } = useUsage();
+    const oneMinuteFull = fast.used >= fast.limit;
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -117,21 +129,28 @@ function MonitorUrl({ disabled }: { disabled: boolean }) {
         }
 
         setBusy(true);
-        api('POST', 'projects', {
+        api<{ data: { id: string } }>('POST', 'projects', {
             source: 'url',
             name: name.trim(),
             url: target.trim(),
             interval_minutes: interval,
         })
-            .then(() => {
+            .then((res) => {
                 toast.success(
-                    `Monitoring ${name.trim()}. First check runs now.`,
+                    `${name.trim()} added. Waiting for the first check.`,
                 );
-                router.visit('/projects');
+                router.visit(`/projects/${res.data.id}`);
             })
             .catch((err: unknown) => {
                 if (isApiError(err) && err.status === 401) {
                     router.visit('/login');
+
+                    return;
+                }
+
+                if (isApiError(err) && err.status === 422 && err.code) {
+                    // project_limit / fast_check_limit from WorkspaceLimits
+                    toast.error(err.message);
 
                     return;
                 }
@@ -253,9 +272,8 @@ function MonitorUrl({ disabled }: { disabled: boolean }) {
                         ))}
                     </div>
                     <p className="mt-2 text-caption text-text-muted">
-                        1-minute checks work for {usage.oneMinute.limit} project
-                        at a time. Venn sends an alert after 3 failed checks in
-                        a row.
+                        1-minute checks work for {fast.limit} project at a time.
+                        Venn sends an alert after 3 failed checks in a row.
                     </p>
                 </fieldset>
 
@@ -371,7 +389,13 @@ function SourceCard({
 
 /* ---------- W11f ---------- */
 
-function ImportFromGithub({ disabled }: { disabled: boolean }) {
+function ImportFromGithub({
+    disabled,
+    repos,
+}: {
+    disabled: boolean;
+    repos: Repo[];
+}) {
     const [query, setQuery] = useState('');
     const [importing, setImporting] = useState<string | null>(null);
 
@@ -380,22 +404,26 @@ function ImportFromGithub({ disabled }: { disabled: boolean }) {
 
         return repos.filter(
             (r) =>
-                !q || r.name.includes(q) || r.stack.toLowerCase().includes(q),
+                !q ||
+                r.name.includes(q) ||
+                r.language.toLowerCase().includes(q),
         );
-    }, [query]);
+    }, [query, repos]);
 
     const importRepo = (r: Repo) => {
         setImporting(r.name);
-        api('POST', 'projects', {
+        api<{ data: { id: string } }>('POST', 'projects', {
             source: 'github',
             name: r.name,
             repo: `${r.owner}/${r.name}`,
             branch: 'main',
             environment: 'production',
         })
-            .then(() => {
-                toast.success(`${r.name} imported. First deploy is queued.`);
-                router.visit('/projects');
+            .then((res) => {
+                toast.success(
+                    `${r.name} imported. Press Deploy when you are ready.`,
+                );
+                router.visit(`/projects/${res.data.id}/deployments`);
             })
             .catch((err: unknown) => {
                 if (isApiError(err) && err.status === 401) {
@@ -405,7 +433,7 @@ function ImportFromGithub({ disabled }: { disabled: boolean }) {
                 }
 
                 toast.error(
-                    isApiError(err) && err.status === 403
+                    isApiError(err) && (err.status === 403 || !!err.code)
                         ? err.message
                         : `Could not import ${r.name}. Try again.`,
                 );
@@ -420,13 +448,14 @@ function ImportFromGithub({ disabled }: { disabled: boolean }) {
                 <p className="mt-2 max-w-[640px] text-body text-text-body">
                     Pick a public repo. Venn detects the build command, and you
                     can change it before the first deploy. JavaScript and static
-                    sites only.
+                    sites only. GitHub sign-in is not ready yet, so this list is
+                    sample repos.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
                     <span className="inline-flex h-10 items-center gap-2 rounded-field border border-line-strong bg-surface px-3 text-small font-semibold">
                         <Icon name="github" size={16} />
-                        {githubAccount}
+                        {repos[0]?.owner ?? 'GitHub'}
                     </span>
                     <label className="relative min-w-0 flex-1">
                         <span className="sr-only">Search repositories</span>
@@ -465,16 +494,16 @@ function ImportFromGithub({ disabled }: { disabled: boolean }) {
                                     </span>
                                 </span>
                                 <span className="block text-caption text-text-muted">
-                                    {r.stack} · updated {r.updated}
+                                    {r.language} · updated {ago(r.updated_at)}
                                 </span>
                             </span>
-                            {r.onVenn ? (
+                            {r.imported ? (
                                 <span className="rounded-control bg-surface-muted px-2 py-[3px] text-caption font-semibold text-text-body">
                                     On Venn
                                 </span>
                             ) : !r.supported ? (
                                 <span
-                                    title="Venn deploys JavaScript and static sites only."
+                                    title="Venn deploys JavaScript and static sites only. GitHub sign-in is not ready yet, so this list is sample repos."
                                     className="rounded-control bg-surface-muted px-2 py-[3px] text-caption font-semibold text-text-muted"
                                 >
                                     Not supported

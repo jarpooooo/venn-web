@@ -8,13 +8,19 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Icon } from '@/components/venn/icon';
-import { incident } from '@/lib/mock-incident';
+import { api, isApiError } from '@/lib/api';
 
-/** W16b dialog konfirmasi Roll back. Enter = konfirmasi, Esc = batal. */
+/**
+ * W16b Roll back. Queues a redeploy of the older, live deployment
+ * (POST /api/v1/deployments/{target}/rollback). It counts as a deploy.
+ * Enter confirms, Esc cancels.
+ */
 export function RollbackDialog({
     open,
     onOpenChange,
     project,
+    projectId,
+    targetId,
     from,
     to,
     environment = 'Production',
@@ -22,6 +28,9 @@ export function RollbackDialog({
     open: boolean;
     onOpenChange: (v: boolean) => void;
     project: string;
+    projectId: string;
+    /** Deployment to go back to (must be one that went live). */
+    targetId: string;
     from: string;
     to: string;
     environment?: string;
@@ -34,14 +43,20 @@ export function RollbackDialog({
         }
 
         setBusy(true);
-        // Simulasi rollback (di desain "about 30 seconds", dipercepat).
-        window.setTimeout(() => {
-            incident.rollBack();
-            setBusy(false);
-            onOpenChange(false);
-            toast.success(`${project} rolled back to ${to}`);
-            router.visit(`/projects/${project}`);
-        }, 2000);
+        api('POST', `deployments/${targetId}/rollback`)
+            .then(() => {
+                onOpenChange(false);
+                toast.success(`Roll back to ${to} is queued`);
+                router.visit(`/projects/${projectId}/deployments`);
+            })
+            .catch((e: unknown) =>
+                toast.error(
+                    isApiError(e)
+                        ? e.message
+                        : 'Could not roll back. Try again.',
+                ),
+            )
+            .finally(() => setBusy(false));
     };
 
     return (
@@ -60,8 +75,9 @@ export function RollbackDialog({
                         Roll back {project}?
                     </DialogTitle>
                     <DialogDescription className="mt-2.5 text-small leading-5 text-text-body">
-                        {environment} goes back to {to} in about 30 seconds.{' '}
-                        {from} stays in history.
+                        Venn queues a redeploy of {to} to {environment}. It
+                        counts as one of today&apos;s deploys. {from} stays in
+                        history.
                     </DialogDescription>
                     <div className="mt-4 flex h-[34px] items-center gap-3 rounded-field bg-surface-muted px-3.5 text-small">
                         <span className="font-semibold">{from}</span>
@@ -101,7 +117,7 @@ export function RollbackDialog({
                             ) : (
                                 <Icon name="rollback" size={14} />
                             )}
-                            {busy ? 'Rolling back…' : 'Roll back'}
+                            {busy ? 'Queuing…' : 'Roll back'}
                         </button>
                     </div>
                 </div>

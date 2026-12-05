@@ -3,51 +3,58 @@ import { useState, type FormEvent } from 'react';
 import { ChoiceCard, PrimaryButton } from '@/components/venn/form';
 import OnboardingLayout from '@/layouts/venn/onboarding-layout';
 
-/** W10 Start. Tujuan dashboard dibuat di Fase 4. */
+type Choice = 'github' | 'url';
+
+/** W10 Start: pick the first project. Opens the real "add project" flow. */
 export default function Start() {
-    const [choice, setChoice] = useState<'dashboard' | 'project'>('dashboard');
+    const [choice, setChoice] = useState<Choice>('url');
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        router.visit(
-            choice === 'dashboard' ? '/projects' : '/projects?empty=1',
-        );
+        router.visit(`/projects/new?source=${choice}`);
     };
 
     return (
         <OnboardingLayout
             step={2}
-            title="Where do you want to start?"
-            description="Your account is ready."
+            title="Add your first project"
+            description="Deploy a repo or watch a website you already run. You can add more later."
         >
             <Head title="Start" />
             <form onSubmit={submit}>
                 <fieldset>
-                    <legend className="sr-only">Starting point</legend>
+                    <legend className="sr-only">First project</legend>
                     <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
                         <ChoiceCard
                             name="start"
-                            value="dashboard"
-                            icon="activity"
-                            title="Open dashboard"
-                            text="See your projects, deploys and monitoring."
-                            selected={choice === 'dashboard'}
-                            onSelect={() => setChoice('dashboard')}
+                            value="github"
+                            icon="github"
+                            title="Import from GitHub"
+                            text="Deploy a public JavaScript or static repo to Vercel. Needs a verified email."
+                            selected={choice === 'github'}
+                            onSelect={() => setChoice('github')}
                         />
                         <ChoiceCard
                             name="start"
-                            value="project"
-                            icon="folderPlus"
-                            title="Set up a project"
-                            text="Import from GitHub or link a project from the desktop app."
-                            selected={choice === 'project'}
-                            onSelect={() => setChoice('project')}
+                            value="url"
+                            icon="activity"
+                            title="Monitor a URL"
+                            text="Check any website every few minutes and get an alert when it goes down."
+                            selected={choice === 'url'}
+                            onSelect={() => setChoice('url')}
                         />
                     </div>
                 </fieldset>
                 <PrimaryButton type="submit" className="mt-7 h-11">
                     Continue
                 </PrimaryButton>
+                <button
+                    type="button"
+                    onClick={() => router.visit('/projects')}
+                    className="mt-4 w-full text-center text-small font-semibold text-text-muted hover:text-text-strong"
+                >
+                    Skip for now
+                </button>
             </form>
         </OnboardingLayout>
     );

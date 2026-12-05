@@ -1,52 +1,74 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
     DropdownMenuContent,
     DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Banner, bannerSecondary } from '@/components/venn/banner';
-import { VerifyBanner } from '@/components/venn/verify-banner';
 import { Icon } from '@/components/venn/icon';
-import { Sparkline, StatusDot } from '@/components/venn/status';
-import { alerts } from '@/data/alerts';
-import { recentDeployments } from '@/data/deployments';
-import { health, projects } from '@/data/projects';
-import type { Environment, Project, ProjectStatus } from '@/data/types';
+import { DeployStatus, ProjectStateDot } from '@/components/venn/status';
+import { VerifyBanner } from '@/components/venn/verify-banner';
 import VennAppLayout from '@/layouts/venn/app-layout';
-import { useIncident } from '@/lib/mock-incident';
 import { useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
+import {
+    ago,
+    projectAddress,
+    type ConsoleDeployment,
+    type ConsoleIncident,
+    type ConsoleProject,
+    type ProjectState,
+} from '@/types/console';
 
 type View = 'grid' | 'list';
 
-/** W11 Projects + W11b kosong (?empty=1). */
-export default function Projects() {
-    const { url } = usePage();
-    const empty = new URLSearchParams(url.split('?')[1] ?? '').has('empty');
-    const { rolledBack } = useIncident();
-    const list = empty
-        ? []
-        : projects.map((p) =>
-              rolledBack && p.slug === 'invoice-desk'
-                  ? {
-                        ...p,
-                        status: 'live' as const,
-                        version: 'v1.8.1',
-                        errorRate24h: 1.1,
-                    }
-                  : p,
-          );
+type Health = {
+    days: number;
+    uptime: number | null;
+    deploys: number;
+    failed_deploys: number;
+    checks: number;
+};
 
+const STATES: ProjectState[] = [
+    'healthy',
+    'degraded',
+    'down',
+    'pending',
+    'never_deployed',
+    'paused',
+];
+
+/** W11 Projects + W11b empty + W11h limit + W11i verify. Real data. */
+export default function Projects({
+    projects,
+    recentDeployments,
+    openIncidents,
+    health,
+}: {
+    projects: ConsoleProject[];
+    recentDeployments: ConsoleDeployment[];
+    openIncidents: ConsoleIncident[];
+    health: Health;
+}) {
     return (
         <VennAppLayout title="Projects">
             <Head title="Projects" />
             <VerifyBanner />
             <LimitBanner />
-            {list.length === 0 ? <EmptyState /> : <Overview items={list} />}
+            {projects.length === 0 ? (
+                <EmptyState />
+            ) : (
+                <Overview
+                    items={projects}
+                    deployments={recentDeployments}
+                    incidents={openIncidents}
+                    health={health}
+                />
+            )}
         </VennAppLayout>
     );
 }
@@ -75,10 +97,19 @@ function LimitBanner() {
     );
 }
 
-function Overview({ items }: { items: Project[] }) {
+function Overview({
+    items,
+    deployments,
+    incidents,
+    health,
+}: {
+    items: ConsoleProject[];
+    deployments: ConsoleDeployment[];
+    incidents: ConsoleIncident[];
+    health: Health;
+}) {
     const [query, setQuery] = useState('');
-    const [statuses, setStatuses] = useState<ProjectStatus[]>([]);
-    const [envs, setEnvs] = useState<Environment[]>([]);
+    const [states, setStates] = useState<ProjectState[]>([]);
     const [view, setView] = useState<View>(() => readView());
     const searchRef = useRef<HTMLInputElement>(null);
 
@@ -102,7 +133,7 @@ function Overview({ items }: { items: Project[] }) {
         try {
             localStorage.setItem('venn.projects-view', v);
         } catch {
-            // abaikan
+            // private mode: keep the choice for this visit only
         }
     };
 
@@ -111,19 +142,15 @@ function Overview({ items }: { items: Project[] }) {
 
         return items.filter(
             (p) =>
-                (!q || p.name.includes(q) || p.domain.includes(q)) &&
-                (statuses.length === 0 || statuses.includes(p.status)) &&
-                (envs.length === 0 || envs.includes(p.environment)),
+                (!q ||
+                    p.name.toLowerCase().includes(q) ||
+                    projectAddress(p).toLowerCase().includes(q)) &&
+                (states.length === 0 || states.includes(p.state)),
         );
-    }, [items, query, statuses, envs]);
-
-    const filterCount = statuses.length + envs.length;
-    const toggle = <T,>(list: T[], v: T) =>
-        list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+    }, [items, query, states]);
 
     return (
         <>
-            {/* Toolbar */}
             <div className="flex flex-wrap items-center gap-2 lg:max-w-[738px]">
                 <label className="relative min-w-0 flex-1">
                     <span className="sr-only">Search projects</span>
@@ -150,46 +177,34 @@ function Overview({ items }: { items: Project[] }) {
                         aria-label="Filter projects"
                         className={cn(
                             'relative inline-flex size-10 items-center justify-center rounded-field border border-line bg-surface text-text-strong hover:bg-surface-muted',
-                            filterCount > 0 && 'border-line-strong',
+                            states.length > 0 && 'border-line-strong',
                         )}
                     >
                         <Icon name="filter" size={16} />
-                        {filterCount > 0 && (
+                        {states.length > 0 && (
                             <span className="absolute -top-1.5 -right-1.5 flex size-[18px] items-center justify-center rounded-full bg-brand text-[10px] font-semibold text-brand-fg">
-                                {filterCount}
+                                {states.length}
                             </span>
                         )}
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-48">
+                    <DropdownMenuContent align="start" className="w-52">
                         <DropdownMenuLabel>Status</DropdownMenuLabel>
-                        {(['live', 'alert'] as ProjectStatus[]).map((s) => (
+                        {STATES.map((s) => (
                             <DropdownMenuCheckboxItem
                                 key={s}
-                                checked={statuses.includes(s)}
+                                checked={states.includes(s)}
                                 onCheckedChange={() =>
-                                    setStatuses((x) => toggle(x, s))
+                                    setStates((x) =>
+                                        x.includes(s)
+                                            ? x.filter((y) => y !== s)
+                                            : [...x, s],
+                                    )
                                 }
                                 onSelect={(e) => e.preventDefault()}
                             >
-                                {s === 'live' ? 'Live' : 'Alert'}
+                                <ProjectStateDot state={s} />
                             </DropdownMenuCheckboxItem>
                         ))}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>Environment</DropdownMenuLabel>
-                        {(['Production', 'Staging'] as Environment[]).map(
-                            (env) => (
-                                <DropdownMenuCheckboxItem
-                                    key={env}
-                                    checked={envs.includes(env)}
-                                    onCheckedChange={() =>
-                                        setEnvs((x) => toggle(x, env))
-                                    }
-                                    onSelect={(e) => e.preventDefault()}
-                                >
-                                    {env}
-                                </DropdownMenuCheckboxItem>
-                            ),
-                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
 
@@ -222,14 +237,12 @@ function Overview({ items }: { items: Project[] }) {
             </div>
 
             <div className="mt-6 grid gap-9 xl:grid-cols-[minmax(0,423px)_1fr]">
-                {/* Kolom kiri */}
                 <div className="flex flex-col gap-6">
-                    <HealthCard />
-                    <AlertsBlock />
-                    <RecentDeployments />
+                    <HealthCard health={health} />
+                    <AlertsBlock incidents={incidents} />
+                    <RecentDeployments items={deployments} />
                 </div>
 
-                {/* Projects */}
                 <section aria-labelledby="projects-h">
                     <h2 id="projects-h" className="text-title font-semibold">
                         Projects
@@ -243,8 +256,7 @@ function Overview({ items }: { items: Project[] }) {
                                 type="button"
                                 onClick={() => {
                                     setQuery('');
-                                    setStatuses([]);
-                                    setEnvs([]);
+                                    setStates([]);
                                 }}
                                 className="mt-2 text-small font-semibold text-success hover:underline"
                             >
@@ -254,7 +266,7 @@ function Overview({ items }: { items: Project[] }) {
                     ) : view === 'grid' ? (
                         <ul className="mt-3 grid gap-4 sm:grid-cols-2 md:max-lg:grid-cols-1">
                             {shown.map((p) => (
-                                <li key={p.slug}>
+                                <li key={p.id}>
                                     <ProjectCard project={p} />
                                 </li>
                             ))}
@@ -278,12 +290,25 @@ function readView(): View {
     }
 }
 
-/* ---------- Kartu ---------- */
+/** What the card's bottom line says, from real data only. */
+function projectLine(p: ConsoleProject): string {
+    if (p.source === 'url') {
+        return p.monitoring.paused
+            ? 'Monitoring paused'
+            : `Checks every ${p.monitoring.interval_minutes} min · last ${ago(p.last_check_at)}`;
+    }
 
-function ProjectCard({ project: p }: { project: Project }) {
+    const d = p.latest_deployment;
+
+    return d
+        ? `${d.status === 'queued' ? 'Queued' : 'Deployed'} ${d.commit_sha ?? ''} · ${d.environment === 'production' ? 'Production' : 'Staging'}`
+        : `Not deployed yet · ${p.branch ?? 'main'}`;
+}
+
+function ProjectCard({ project: p }: { project: ConsoleProject }) {
     return (
         <Link
-            href={`/projects/${p.slug}`}
+            href={`/projects/${p.id}`}
             className="block rounded-card border border-line bg-surface px-[15px] pt-[15px] pb-3 transition-colors hover:border-line-strong"
         >
             <div className="flex items-start gap-6">
@@ -295,75 +320,61 @@ function ProjectCard({ project: p }: { project: Project }) {
                         {p.name}
                     </span>
                     <span className="mt-0.5 block truncate text-caption text-text-muted">
-                        {p.domain}
+                        {projectAddress(p)}
                     </span>
                 </span>
-                <StatusDot status={p.status} className="mt-1 shrink-0" />
             </div>
-            <div className="mt-4 border-t border-line pt-2.5">
-                <p className="flex items-center gap-2 pl-2 text-caption font-medium">
-                    <Icon name="deploy" size={13} />
-                    Deployed {p.version} · {p.environment}
-                </p>
-                <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-caption text-text-muted">
-                        Error rate {p.errorRate24h}% · 24h
-                    </span>
-                    <Sparkline
-                        points={p.sparkline}
-                        tone={p.status === 'alert' ? 'danger' : 'success'}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
+                <p className="flex min-w-0 items-center gap-2 pl-2 text-caption font-medium">
+                    <Icon
+                        name={p.source === 'url' ? 'activity' : 'deploy'}
+                        size={13}
                     />
-                </div>
+                    <span className="truncate">{projectLine(p)}</span>
+                </p>
+                <ProjectStateDot state={p.state} />
             </div>
         </Link>
     );
 }
 
-function ProjectTable({ items }: { items: Project[] }) {
+function ProjectTable({ items }: { items: ConsoleProject[] }) {
     return (
         <div className="mt-3 overflow-x-auto rounded-card border border-line bg-surface">
             <table className="w-full min-w-[560px] text-left text-small">
                 <thead className="bg-surface-subtle text-caption text-text-muted">
                     <tr>
                         <th className="px-4 py-2.5 font-semibold">Project</th>
-                        <th className="px-4 py-2.5 font-semibold">
-                            Environment
-                        </th>
-                        <th className="px-4 py-2.5 font-semibold">Version</th>
-                        <th className="px-4 py-2.5 font-semibold">
-                            Error rate
-                        </th>
+                        <th className="px-4 py-2.5 font-semibold">Source</th>
+                        <th className="px-4 py-2.5 font-semibold">Activity</th>
                         <th className="px-4 py-2.5 font-semibold">Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     {items.map((p) => (
                         <tr
-                            key={p.slug}
+                            key={p.id}
                             className="relative border-t border-line hover:bg-surface-subtle"
                         >
                             <td className="px-4 py-3">
                                 <Link
-                                    href={`/projects/${p.slug}`}
+                                    href={`/projects/${p.id}`}
                                     className="font-semibold after:absolute after:inset-0"
                                 >
                                     {p.name}
                                 </Link>
                                 <span className="block text-caption text-text-muted">
-                                    {p.domain}
+                                    {projectAddress(p)}
                                 </span>
                             </td>
                             <td className="px-4 py-3 text-text-body">
-                                {p.environment}
+                                {p.source === 'url' ? 'URL monitor' : 'GitHub'}
                             </td>
-                            <td className="px-4 py-3 font-mono text-caption text-text-body">
-                                {p.version}
-                            </td>
-                            <td className="px-4 py-3 text-text-body">
-                                {p.errorRate24h}%
+                            <td className="px-4 py-3 text-caption text-text-body">
+                                {projectLine(p)}
                             </td>
                             <td className="px-4 py-3">
-                                <StatusDot status={p.status} />
+                                <ProjectStateDot state={p.state} />
                             </td>
                         </tr>
                     ))}
@@ -373,14 +384,19 @@ function ProjectTable({ items }: { items: Project[] }) {
     );
 }
 
-/* ---------- Kolom kiri ---------- */
-
-function HealthCard() {
-    const rows = [
-        ['Uptime', health.uptime],
-        ['Deployments', health.deployments],
-        ['Error rate', health.errorRate],
-        ['p95 latency', health.p95],
+function HealthCard({ health }: { health: Health }) {
+    const rows: [string, string][] = [
+        [
+            'Uptime',
+            health.uptime === null ? 'No checks yet' : `${health.uptime}%`,
+        ],
+        ['Checks', String(health.checks)],
+        [
+            'Deployments',
+            health.deploys === 0
+                ? 'None yet'
+                : `${health.deploys - health.failed_deploys} / ${health.deploys} ok`,
+        ],
     ];
 
     return (
@@ -390,7 +406,9 @@ function HealthCard() {
             </h2>
             <div className="mt-3 rounded-card border border-line bg-surface px-[19px] pt-3.5 pb-4">
                 <div className="flex items-center justify-between">
-                    <p className="text-[15px] font-semibold">{health.period}</p>
+                    <p className="text-[15px] font-semibold">
+                        Last {health.days} days
+                    </p>
                     <Link
                         href="/monitoring"
                         className="inline-flex h-7 items-center rounded-control border border-line-strong bg-surface px-3 text-caption font-semibold hover:bg-surface-muted"
@@ -414,21 +432,18 @@ function HealthCard() {
     );
 }
 
-function AlertsBlock() {
-    const { rolledBack } = useIncident();
-    const open = rolledBack ? [] : alerts.filter((a) => a.open);
-
+function AlertsBlock({ incidents }: { incidents: ConsoleIncident[] }) {
     return (
         <section aria-labelledby="alerts-h">
             <h2 id="alerts-h" className="text-title font-semibold">
                 Alerts
             </h2>
-            {open.length === 0 ? (
+            {incidents.length === 0 ? (
                 <p className="mt-3 rounded-card border border-line bg-surface p-4 text-small text-text-muted">
                     No open alerts.
                 </p>
             ) : (
-                open.map((a) => (
+                incidents.map((a) => (
                     <div
                         key={a.id}
                         className="mt-3 flex gap-6 rounded-card border border-danger-border bg-danger-surface p-[15px]"
@@ -439,25 +454,14 @@ function AlertsBlock() {
                         <div className="min-w-0">
                             <p className="text-body font-semibold">{a.title}</p>
                             <p className="mt-0.5 text-caption text-text-muted">
-                                {a.project} · {a.when}
+                                {a.project?.name} · {ago(a.started_at)}
                             </p>
-                            <p className="mt-1 text-caption text-text-body">
-                                {a.cause}
-                            </p>
-                            <div className="mt-2.5 flex flex-wrap gap-3">
-                                <Link
-                                    href={`/alerts/${a.id}`}
-                                    className="inline-flex h-7 items-center rounded-control bg-brand px-3 text-caption font-semibold text-brand-fg hover:opacity-90"
-                                >
-                                    Open incident
-                                </Link>
-                                <Link
-                                    href={`/alerts/${a.id}?rollback=1`}
-                                    className="inline-flex h-7 items-center rounded-control border border-line-strong bg-surface px-3 text-caption font-semibold hover:bg-surface-muted"
-                                >
-                                    Roll back
-                                </Link>
-                            </div>
+                            <Link
+                                href={`/alerts/${a.id}`}
+                                className="mt-2.5 inline-flex h-7 items-center rounded-control bg-brand px-3 text-caption font-semibold text-brand-fg hover:opacity-90"
+                            >
+                                Open incident
+                            </Link>
                         </div>
                     </div>
                 ))
@@ -466,7 +470,7 @@ function AlertsBlock() {
     );
 }
 
-function RecentDeployments() {
+function RecentDeployments({ items }: { items: ConsoleDeployment[] }) {
     return (
         <section aria-labelledby="deploys-h">
             <div className="flex items-center justify-between">
@@ -480,29 +484,40 @@ function RecentDeployments() {
                     View all
                 </Link>
             </div>
-            <ul className="mt-3 overflow-hidden rounded-card border border-line bg-surface">
-                {recentDeployments.map((d) => (
-                    <li
-                        key={d.id}
-                        className="border-t border-line first:border-t-0"
-                    >
-                        <Link
-                            href={`/projects/${d.project}`}
-                            className="flex items-center justify-between gap-3 px-5 py-[7px] hover:bg-surface-subtle"
+            {items.length === 0 ? (
+                <p className="mt-3 rounded-card border border-line bg-surface p-4 text-small text-text-muted">
+                    No deploys yet. Import a project from GitHub and press
+                    Deploy.
+                </p>
+            ) : (
+                <ul className="mt-3 overflow-hidden rounded-card border border-line bg-surface">
+                    {items.map((d) => (
+                        <li
+                            key={d.id}
+                            className="border-t border-line first:border-t-0"
                         >
-                            <span className="min-w-0">
-                                <span className="block truncate text-small font-semibold">
-                                    {d.project} {d.version}
+                            <Link
+                                href={`/projects/${d.project?.id}/deployments`}
+                                className="flex items-center justify-between gap-3 px-5 py-[7px] hover:bg-surface-subtle"
+                            >
+                                <span className="min-w-0">
+                                    <span className="block truncate text-small font-semibold">
+                                        {d.project?.name}{' '}
+                                        {d.commit_sha ?? d.branch}
+                                    </span>
+                                    <span className="block text-caption text-text-muted">
+                                        {d.environment === 'production'
+                                            ? 'Production'
+                                            : 'Staging'}{' '}
+                                        · {ago(d.created_at)}
+                                    </span>
                                 </span>
-                                <span className="block text-caption text-text-muted">
-                                    {d.environment} · {d.when}
-                                </span>
-                            </span>
-                            <StatusDot status={d.status} />
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+                                <DeployStatus status={d.status} />
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </section>
     );
 }
@@ -517,8 +532,8 @@ function EmptyState() {
             </span>
             <h2 className="mt-3 text-h4 font-bold">No projects yet</h2>
             <p className="mt-3 max-w-[380px] text-body text-text-muted">
-                Projects you deploy from the desktop app or import from GitHub
-                show up here.
+                Import a public repo from GitHub to deploy it, or watch a
+                website you already run.
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-3">
                 <Link
@@ -528,10 +543,10 @@ function EmptyState() {
                     Import from GitHub
                 </Link>
                 <Link
-                    href="/download"
+                    href="/projects/new?source=url"
                     className="inline-flex h-10 items-center rounded-control border border-line-strong bg-surface px-4 text-body font-semibold hover:bg-surface-muted"
                 >
-                    Get the desktop app
+                    Monitor a URL
                 </Link>
             </div>
         </div>

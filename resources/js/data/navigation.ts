@@ -64,21 +64,21 @@ export const appNavFooter: AppNavItem[] = [
 ];
 
 // Sidebar mode proyek (W12-W14)
-export const projectNav = (slug: string): AppNavItem[] => [
+export const projectNav = (id: string): AppNavItem[] => [
     {
         label: 'Overview',
-        href: `/projects/${slug}`,
+        href: `/projects/${id}`,
         icon: 'layout',
         exact: true,
     },
     {
         label: 'Deployments',
-        href: `/projects/${slug}/deployments`,
+        href: `/projects/${id}/deployments`,
         icon: 'deploy',
     },
-    { label: 'Logs', href: `/projects/${slug}/logs`, icon: 'terminal' },
-    { label: 'Metrics', href: `/projects/${slug}/metrics`, icon: 'activity' },
-    { label: 'Runtimes', href: `/projects/${slug}/runtimes`, icon: 'cpu' },
-    { label: 'Alerts', href: `/projects/${slug}/alerts`, icon: 'bell' },
-    { label: 'Settings', href: `/projects/${slug}/settings`, icon: 'cog' },
+    { label: 'Logs', href: `/projects/${id}/logs`, icon: 'terminal' },
+    { label: 'Metrics', href: `/projects/${id}/metrics`, icon: 'activity' },
+    { label: 'Runtimes', href: `/projects/${id}/runtimes`, icon: 'cpu' },
+    { label: 'Alerts', href: `/projects/${id}/alerts`, icon: 'bell' },
+    { label: 'Settings', href: `/projects/${id}/settings`, icon: 'cog' },
 ];

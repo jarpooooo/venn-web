@@ -16,8 +16,6 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { projects } from '@/data/projects';
-import type { Project } from '@/data/types';
 import {
     appNav,
     appNavFooter,
@@ -26,9 +24,11 @@ import {
 } from '@/data/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useCurrentUser } from '@/lib/current-user';
-import { useIncident } from '@/lib/mock-incident';
-import { useUsage } from '@/lib/use-usage';
+import { useConsole, useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
+
+/** What the layout needs to know about the open project. */
+type LayoutProject = { id: string; name: string; initials: string };
 
 type AppLayoutProps = {
     /** Judul di tengah top bar (W11: "Monitoring") */
@@ -36,7 +36,7 @@ type AppLayoutProps = {
     /** Kiri top bar (W11: "All projects" + updown) */
     scope?: string;
     /** Mode proyek (W12-W14): sidebar dan top bar berisi menu proyek */
-    project?: Project;
+    project?: LayoutProject;
     children: React.ReactNode;
 };
 
@@ -48,7 +48,7 @@ export default function VennAppLayout({
     children,
 }: AppLayoutProps) {
     const [open, setOpen] = useState(false);
-    const { openCount } = useIncident();
+    const { openIncidents: openCount } = useConsole();
 
     return (
         <div className="flex min-h-svh bg-page text-text-strong">
@@ -116,12 +116,12 @@ function SidebarContent({
     project,
     onNavigate,
 }: {
-    project?: Project;
+    project?: LayoutProject;
     onNavigate?: () => void;
 }) {
-    const nav = project ? projectNav(project.slug) : appNav;
+    const nav = project ? projectNav(project.id) : appNav;
     const { user, workspace, initial } = useCurrentUser();
-    const { openCount } = useIncident();
+    const { openIncidents: openCount } = useConsole();
 
     return (
         <div className="flex h-full flex-col px-3 py-3.5">
@@ -161,7 +161,7 @@ function SidebarContent({
                         className="shrink-0 text-text-muted"
                     />
                 </DropdownMenuTrigger>
-                <ProjectMenuItems current={project?.slug} />
+                <ProjectMenuItems current={project?.id} />
             </DropdownMenu>
 
             <nav className="mt-3.5 flex flex-col gap-0.5">
@@ -220,7 +220,11 @@ function UsageBlock() {
 
     return (
         <div className="mb-3 flex flex-col gap-3 px-0">
-            {[u.projects, u.deploys, u.oneMinute].map((row) => {
+            {[
+                { label: 'Projects', ...u.projects },
+                { label: 'Deploys today', ...u.deploys },
+                { label: '1-minute checks', ...u.fast_checks },
+            ].map((row) => {
                 const full = row.used >= row.limit;
 
                 return (
@@ -354,6 +358,8 @@ function NewMenu() {
 
 /** Isi dropdown pilih proyek (dipakai di sidebar dan top bar). */
 function ProjectMenuItems({ current }: { current?: string }) {
+    const { projects } = useConsole();
+
     return (
         <DropdownMenuContent align="start" className="w-60">
             <DropdownMenuItem asChild>
@@ -364,13 +370,13 @@ function ProjectMenuItems({ current }: { current?: string }) {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {projects.map((p) => (
-                <DropdownMenuItem key={p.slug} asChild>
-                    <Link href={`/projects/${p.slug}`}>
+                <DropdownMenuItem key={p.id} asChild>
+                    <Link href={`/projects/${p.id}`}>
                         <span className="flex size-5 items-center justify-center rounded-[4px] bg-surface-muted text-[9px] font-semibold">
                             {p.initials}
                         </span>
                         <span className="flex-1">{p.name}</span>
-                        {p.slug === current && <Icon name="check" size={14} />}
+                        {p.id === current && <Icon name="check" size={14} />}
                     </Link>
                 </DropdownMenuItem>
             ))}
@@ -383,7 +389,7 @@ function ProjectSwitcher({
     label,
     className,
 }: {
-    project?: Project;
+    project?: LayoutProject;
     label: string;
     className?: string;
 }) {
@@ -403,7 +409,7 @@ function ProjectSwitcher({
                 {project ? project.name : label}
                 <Icon name="updown" size={14} className="text-text-muted" />
             </DropdownMenuTrigger>
-            <ProjectMenuItems current={project?.slug} />
+            <ProjectMenuItems current={project?.id} />
         </DropdownMenu>
     );
 }

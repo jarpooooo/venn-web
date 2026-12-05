@@ -6,6 +6,8 @@ export type ApiError = {
     status: number;
     message: string;
     errors: Record<string, string[]>;
+    /** Machine code for limits etc. (project_limit, deploy_limit, fast_check_limit). */
+    code?: string;
 };
 
 function xsrfToken(): string {
@@ -48,6 +50,7 @@ export async function api<T = unknown>(
             status: res.status,
             message: json.message ?? 'Something went wrong.',
             errors: json.errors ?? {},
+            code: json.code,
         } satisfies ApiError;
     }
 

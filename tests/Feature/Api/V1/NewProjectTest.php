@@ -88,12 +88,16 @@ it('blocks deploys until the email is verified', function () {
 });
 
 it('renders the phase 3 pages', function (string $url, string $component) {
-    $this->actingAs(User::factory()->create())->get($url)
+    $user = User::factory()->create();
+    Project::factory()
+        ->for(Workspace::factory()->for($user, 'owner'))
+        ->create(['public_id' => 'prj_phase3']);
+
+    $this->actingAs($user)->get($url)
         ->assertOk()->assertInertia(fn ($page) => $page->component($component));
 })->with([
-    ['/projects/invoice-desk/metrics', 'console/project-metrics'],
-    ['/projects/invoice-desk/runtimes', 'console/project-runtimes'],
-    ['/projects/invoice-desk/settings', 'console/project-settings'],
-    ['/projects/invoice-desk?state=pending', 'console/project-overview'],
-    ['/projects/invoice-desk?state=suspended', 'console/project-overview'],
+    ['/projects/prj_phase3/metrics', 'console/project-metrics'],
+    ['/projects/prj_phase3/runtimes', 'console/project-runtimes'],
+    ['/projects/prj_phase3/settings', 'console/project-settings'],
+    ['/projects/prj_phase3', 'console/project-overview'],
 ]);

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\ConsoleController;
 use App\Http\Controllers\ConsoleSettingsController;
+use App\Models\Project;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -32,34 +35,30 @@ Route::redirect('/verify', '/email/verify')->name('account.verify');
 | around; deploy and GitHub import are blocked in the API instead.
 */
 Route::middleware('auth')->group(function () {
-    // Onboarding (W09, W10)
-    Route::inertia('/workspace', 'account/workspace')->name('account.workspace');
-    Route::inertia('/start', 'account/start')->name('account.start');
+    // Onboarding (W09, W10). Users who already have a project skip it.
+    Route::get('/workspace', fn (Request $request) => Project::ownedBy($request->user())->exists()
+        ? redirect('/projects')
+        : Inertia::render('account/workspace'))->name('account.workspace');
+    Route::get('/start', fn (Request $request) => Project::ownedBy($request->user())->exists()
+        ? redirect('/projects')
+        : Inertia::render('account/start'))->name('account.start');
 
-    // Workspace pages (mock data until fase B)
-    Route::inertia('/projects', 'console/projects')->name('console.projects');
-    // W11f/W11g: must come before /projects/{slug}
-    Route::inertia('/projects/new', 'console/new-project')->name('console.projects.new');
-    Route::inertia('/deployments', 'console/deployments')->name('console.deployments');
-    Route::inertia('/monitoring', 'console/monitoring')->name('console.monitoring');
-    Route::inertia('/runtimes', 'console/runtimes')->name('console.runtimes');
-    Route::inertia('/alerts', 'console/alerts')->name('console.alerts');
-    Route::get('/alerts/{id}', fn (string $id) => Inertia::render('console/incident', ['id' => $id]))
-        ->where('id', '[a-z0-9_]+')
+    // Workspace pages (real data)
+    Route::get('/projects', [ConsoleController::class, 'projects'])->name('console.projects');
+    // W11f/W11g: must come before /projects/{id}
+    Route::get('/projects/new', [ConsoleController::class, 'newProject'])->name('console.projects.new');
+    Route::get('/deployments', [ConsoleController::class, 'deployments'])->name('console.deployments');
+    Route::get('/monitoring', [ConsoleController::class, 'monitoring'])->name('console.monitoring');
+    Route::get('/runtimes', [ConsoleController::class, 'runtimes'])->name('console.runtimes');
+    Route::get('/alerts', [ConsoleController::class, 'alerts'])->name('console.alerts');
+    Route::get('/alerts/{id}', [ConsoleController::class, 'incident'])
+        ->where('id', 'inc_[a-z0-9]+')
         ->name('console.incident');
 
-    // Project pages: W12 overview, W13, W14, W14b, W14c, W15 alerts, W24 settings
-    Route::get('/projects/{slug}', fn (string $slug) => Inertia::render('console/project-overview', ['slug' => $slug]))
-        ->where('slug', '[a-z0-9-]+')
+    // Project pages by public id: W12, W13, W14, W14b, W14c, W15, W24
+    Route::get('/projects/{id}/{page?}', [ConsoleController::class, 'project'])
+        ->where(['id' => 'prj_[a-z0-9]+', 'page' => 'deployments|logs|metrics|runtimes|settings|alerts'])
         ->name('console.project');
-    foreach (['deployments', 'logs', 'metrics', 'runtimes', 'settings'] as $page) {
-        Route::get("/projects/{slug}/{$page}", fn (string $slug) => Inertia::render("console/project-{$page}", ['slug' => $slug]))
-            ->where('slug', '[a-z0-9-]+')
-            ->name("console.project.{$page}");
-    }
-    Route::get('/projects/{slug}/alerts', fn (string $slug) => Inertia::render('console/alerts', ['slug' => $slug]))
-        ->where('slug', '[a-z0-9-]+')
-        ->name('console.project.alerts');
 
     // W18 workspace settings, W23 account (real data)
     Route::get('/settings/workspace', [ConsoleSettingsController::class, 'workspace'])->name('console.settings.workspace');

@@ -3,6 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Resources\ProjectResource;
+use App\Models\Incident;
+use App\Models\Project;
+use App\Services\WorkspaceLimits;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +44,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => fn () => $this->auth($request),
+            'console' => fn () => $this->console($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -66,6 +71,30 @@ class HandleInertiaRequests extends Middleware
                 'avatar' => null,
             ],
             'workspace' => $workspace ? MeController::workspacePayload($workspace) : null,
+        ];
+    }
+
+    /**
+     * Sidebar data for the dashboard: real usage against the workspace limits,
+     * the project switcher and the open-alert badge. Null for guests.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function console(Request $request): ?array
+    {
+        $user = $request->user();
+        $workspace = $user?->currentWorkspace();
+
+        if (! $workspace) {
+            return null;
+        }
+
+        return [
+            'usage' => app(WorkspaceLimits::class)->usage($workspace),
+            'projects' => Project::ownedBy($user)->orderBy('name')->get(['public_id', 'name'])
+                ->map(fn (Project $p) => ['id' => $p->public_id, 'name' => $p->name, 'initials' => ProjectResource::initials($p->name)])
+                ->all(),
+            'openIncidents' => Incident::ownedBy($user)->where('status', '!=', 'resolved')->count(),
         ];
     }
 }

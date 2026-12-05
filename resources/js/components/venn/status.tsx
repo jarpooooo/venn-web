@@ -1,26 +1,32 @@
-import type { ProjectStatus } from '@/data/types';
+import type { DeploymentStatus, ProjectState } from '@/types/console';
 import { cn } from '@/lib/utils';
 
-const label: Record<ProjectStatus, string> = {
-    live: 'Live',
-    alert: 'Alert',
+const stateLabel: Record<ProjectState, string> = {
+    pending: 'First check pending',
+    paused: 'Paused',
+    never_deployed: 'Not deployed yet',
+    healthy: 'Live',
+    degraded: 'Slow',
+    down: 'Down',
     building: 'Building',
-    failed: 'Failed',
 };
 
-const dot: Record<ProjectStatus, string> = {
-    live: 'bg-success',
-    alert: 'bg-danger',
-    building: 'bg-text-muted',
-    failed: 'bg-danger',
+const stateDot: Record<ProjectState, string> = {
+    pending: 'bg-text-muted',
+    paused: 'bg-line-strong',
+    never_deployed: 'bg-line-strong',
+    healthy: 'bg-success',
+    degraded: 'bg-uptime-degraded',
+    down: 'bg-danger',
+    building: 'bg-text-muted animate-pulse',
 };
 
-/** Titik status + label (W11: "● Live", "● Alert"). */
-export function StatusDot({
-    status,
+/** Real project state (ProjectResource.state): dot + label. */
+export function ProjectStateDot({
+    state,
     className,
 }: {
-    status: ProjectStatus;
+    state: ProjectState;
     className?: string;
 }) {
     return (
@@ -30,56 +36,27 @@ export function StatusDot({
                 className,
             )}
         >
-            <span
-                className={cn(
-                    'size-[7px] rounded-full',
-                    dot[status],
-                    status === 'building' && 'animate-pulse',
-                )}
-            />
-            {label[status]}
+            <span className={cn('size-[7px] rounded-full', stateDot[state])} />
+            {stateLabel[state]}
         </span>
     );
 }
 
-/** Garis kecil error rate 24 jam. `points` 0..1. */
-export function Sparkline({
-    points,
-    tone,
-    width = 70,
-    height = 18,
-}: {
-    points: number[];
-    tone: 'success' | 'danger';
-    width?: number;
-    height?: number;
-}) {
-    const step = width / (points.length - 1);
-    const d = points
-        .map((p, i) => {
-            const x = +(i * step).toFixed(1);
-            const y = +(height - 1 - p * (height - 2)).toFixed(1);
-
-            return `${i === 0 ? 'M' : 'L'}${x} ${y}`;
-        })
-        .join(' ');
+/** Deployment status from the database (DeploymentResource.status). */
+export function DeployStatus({ status }: { status: DeploymentStatus }) {
+    const map: Record<DeploymentStatus, [string, string]> = {
+        queued: ['In queue', 'bg-text-muted'],
+        building: ['Building', 'bg-text-muted animate-pulse'],
+        ready: ['Live', 'bg-success'],
+        failed: ['Failed', 'bg-danger'],
+        rolled_back: ['Rolled back', 'bg-line-strong'],
+    };
+    const [label, dot] = map[status];
 
     return (
-        <svg
-            width={width}
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
-            aria-hidden
-            className={tone === 'danger' ? 'text-danger' : 'text-success'}
-        >
-            <path
-                d={d}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
+        <span className="inline-flex items-center gap-1.5 text-caption font-medium text-text-body">
+            <span className={cn('size-[7px] rounded-full', dot)} />
+            {label}
+        </span>
     );
 }
