@@ -16,7 +16,7 @@ class UpdateAlertRuleRequest extends FormRequest
     {
         return [
             'failed_checks_threshold' => ['required', 'integer', 'min:1', 'max:10'],
-            'interval_minutes' => ['required', 'integer', 'in:1,5,10,30'],
+            'interval_minutes' => ['sometimes', 'integer', 'in:1,5,10,30'],
         ];
     }
 }

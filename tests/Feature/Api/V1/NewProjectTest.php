@@ -1,8 +1,19 @@
 <?php
 
+use App\Models\Project;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+
+/** A user who already has a workspace, as every real user does after onboarding. */
+function ownerWithWorkspace(bool $verified = true): User
+{
+    $user = $verified ? User::factory()->create() : User::factory()->unverified()->create();
+    Workspace::factory()->for($user, 'owner')->create();
+
+    return $user;
+}
 
 function urlProject(array $override = []): array
 {
@@ -12,10 +23,10 @@ function urlProject(array $override = []): array
 it('starts monitoring a public URL that responds', function () {
     Http::fake(['*' => Http::response('ok', 200)]);
 
-    $this->actingAs(User::factory()->create())->postJson('/api/v1/projects', urlProject())
+    $this->actingAs(ownerWithWorkspace())->postJson('/api/v1/projects', urlProject())
         ->assertCreated()
         ->assertJsonPath('data.source', 'url')
-        ->assertJsonPath('data.alert_rule.failed_checks_threshold', 3);
+        ->assertJsonPath('data.monitoring.alert_failed_checks', 3);
 });
 
 it('rejects private or local addresses without calling them', function (string $url) {
@@ -52,7 +63,7 @@ it('blocks GitHub import until the email is verified', function () {
 it('lets unverified users monitor a URL', function () {
     Http::fake();
 
-    $this->actingAs(User::factory()->unverified()->create())->postJson('/api/v1/projects', urlProject())
+    $this->actingAs(ownerWithWorkspace(verified: false))->postJson('/api/v1/projects', urlProject())
         ->assertCreated();
 });
 
@@ -68,8 +79,11 @@ it('renders the phase 2 pages', function (string $url, string $component) {
 ]);
 
 it('blocks deploys until the email is verified', function () {
-    $this->actingAs(User::factory()->unverified()->create())
-        ->postJson('/api/v1/projects/prj_a1b2c3/deployments', ['environment' => 'production'])
+    $user = ownerWithWorkspace(verified: false);
+    $project = Project::factory()->github()->for($user->currentWorkspace())->create(['public_id' => 'prj_a1b2c3']);
+
+    $this->actingAs($user)
+        ->postJson("/api/v1/projects/{$project->public_id}/deployments", ['environment' => 'production'])
         ->assertForbidden()->assertJsonPath('message', 'Verify your email to deploy.');
 });
 

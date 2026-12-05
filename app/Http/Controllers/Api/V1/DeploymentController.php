@@ -3,60 +3,131 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Requests\Api\V1\StoreDeploymentRequest;
-use App\Support\Mock;
+use App\Http\Resources\DeploymentResource;
+use App\Models\Deployment;
+use App\Models\DeploymentLog;
+use App\Services\WorkspaceLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Real: deployment records. Nothing is sent to Vercel yet, so new deploys
+ * stay "queued" until the deploy worker exists. TODO(real): Vercel job.
+ */
 class DeploymentController extends ApiController
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        // TODO(real): deployments across workspace projects.
-        return $this->paginated(Mock::deployments());
+        $items = Deployment::ownedBy($request->user())
+            ->with(['project', 'triggeredBy'])
+            ->latest('id')
+            ->get();
+
+        return $this->paginated(DeploymentResource::collection($items)->resolve($request));
     }
 
-    public function forProject(string $project): JsonResponse
+    public function forProject(Request $request, string $project): JsonResponse
     {
-        $this->findOr404(Mock::project($project));
+        $model = $this->ownedProject($request->user(), $project);
+        $items = $model->deployments()->with(['project', 'triggeredBy'])->latest('id')->get();
 
-        return $this->paginated(Mock::deploymentsFor($project));
+        return $this->paginated(DeploymentResource::collection($items)->resolve($request));
     }
 
-    public function store(StoreDeploymentRequest $request, string $project): JsonResponse
+    /** W13: manual deploy. Verified email + daily limit (W13b, W13d). */
+    public function store(StoreDeploymentRequest $request, string $project, WorkspaceLimits $limits): JsonResponse
     {
-        $project = $this->findOr404(Mock::project($project));
+        $user = $request->user();
+        $model = $this->ownedProject($user, $project);
 
-        // W13d: deploying needs a verified email.
-        if (! $request->user()->hasVerifiedEmail()) {
-            return response()->json([
-                'message' => 'Verify your email to deploy.',
-                'errors' => (object) [],
-            ], 403);
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Verify your email to deploy.', 'errors' => (object) []], 403);
         }
 
-        // TODO(real): enforce the daily deploy limit (W13b) and dispatch the Vercel job.
-        return $this->ok(Mock::queuedDeployment($project, $request->validated()), status: 202);
+        if ($model->source !== 'github') {
+            return response()->json([
+                'message' => 'This project only monitors a URL. There is nothing to deploy.',
+                'errors' => (object) [],
+                'code' => 'not_deployable',
+            ], 422);
+        }
+
+        $deployment = $limits->queueDeployment($model, $user, [
+            'environment' => $request->validated('environment'),
+            'branch' => $request->validated('branch') ?? $model->branch ?? 'main',
+        ]);
+
+        return $this->ok($this->payload($request, $deployment), status: 202);
     }
 
-    public function show(string $deployment): JsonResponse
+    public function show(Request $request, string $deployment): JsonResponse
     {
-        return $this->ok($this->findOr404(Mock::deployment($deployment)));
+        return $this->ok($this->payload($request, $this->ownedDeployment($request->user(), $deployment)));
     }
 
     public function logs(Request $request, string $deployment): JsonResponse
     {
-        $request->validate(['level' => ['nullable', 'in:info,warn,error']]);
-        $this->findOr404(Mock::deployment($deployment));
+        $level = $request->validate(['level' => ['nullable', 'in:info,warn,error']])['level'] ?? null;
+        $model = $this->ownedDeployment($request->user(), $deployment);
 
-        // TODO(real): Vercel deployment events.
-        return $this->ok(Mock::logs($deployment, $request->input('level')), ['deployment_id' => $deployment]);
+        $logs = $model->logs()
+            ->when($level, fn ($q, string $l) => $q->where('level', $l))
+            ->orderBy('logged_at')
+            ->get()
+            ->map(fn (DeploymentLog $log) => [
+                'id' => $log->public_id,
+                'timestamp' => $log->logged_at->toIso8601ZuluString(),
+                'level' => $log->level,
+                'message' => $log->message,
+            ]);
+
+        return $this->ok($logs->all(), ['deployment_id' => $model->public_id]);
     }
 
-    public function rollback(string $deployment): JsonResponse
+    /** Cancel a deploy that is still waiting in the queue (W13c). */
+    public function cancel(Request $request, string $deployment): JsonResponse
     {
-        $deployment = $this->findOr404(Mock::deployment($deployment));
+        $model = $this->ownedDeployment($request->user(), $deployment);
 
-        // TODO(real): Vercel rollback (deferred, mock only).
-        return $this->ok(Mock::rollback($deployment), status: 202);
+        if ($model->status !== 'queued') {
+            return response()->json(['message' => 'Only queued deploys can be cancelled.', 'errors' => (object) []], 409);
+        }
+
+        $model->delete();
+
+        return $this->noContent();
+    }
+
+    /**
+     * Queue a redeploy of an older, finished deployment. Counts as a deploy.
+     * TODO(real): Vercel instant rollback once deploys run for real.
+     */
+    public function rollback(Request $request, string $deployment, WorkspaceLimits $limits): JsonResponse
+    {
+        $user = $request->user();
+        $target = $this->ownedDeployment($user, $deployment);
+
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Verify your email to deploy.', 'errors' => (object) []], 403);
+        }
+
+        if ($target->status !== 'ready') {
+            return response()->json(['message' => 'Only a deployment that went live can be rolled back to.', 'errors' => (object) []], 409);
+        }
+
+        $queued = $limits->queueDeployment($target->project, $user, [
+            'environment' => $target->environment,
+            'branch' => $target->branch,
+            'commit_sha' => $target->commit_sha,
+            'rolled_back_from_id' => $target->id,
+        ]);
+
+        return $this->ok($this->payload($request, $queued), status: 202);
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(Request $request, Deployment $deployment): array
+    {
+        return (new DeploymentResource($deployment->load(['project', 'triggeredBy'])))->resolve($request);
     }
 }

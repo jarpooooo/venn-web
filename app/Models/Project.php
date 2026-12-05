@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,14 +14,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
 {
-    use HasPublicId, SoftDeletes;
+    /** @use HasFactory<ProjectFactory> */
+    use HasFactory, HasPublicId, SoftDeletes;
 
     protected static string $publicIdPrefix = 'prj_';
 
     protected $fillable = [
         'workspace_id', 'source', 'name', 'url', 'interval_minutes', 'status',
         'repo_full_name', 'branch', 'environment', 'vercel_project_id',
-        'alert_failed_checks', 'last_check_at',
+        'alert_failed_checks', 'last_check_at', 'monitoring_paused_at',
     ];
 
     protected function casts(): array
@@ -28,6 +31,7 @@ class Project extends Model
             'interval_minutes' => 'integer',
             'alert_failed_checks' => 'integer',
             'last_check_at' => 'datetime',
+            'monitoring_paused_at' => 'datetime',
         ];
     }
 

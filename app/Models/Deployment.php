@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
+use Database\Factories\DeploymentFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Deployment extends Model
 {
-    use HasPublicId;
+    /** @use HasFactory<DeploymentFactory> */
+    use HasFactory, HasPublicId;
 
     protected static string $publicIdPrefix = 'dpl_';
 

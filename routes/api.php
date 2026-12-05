@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\NotificationSettingsController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RuntimeController;
+use App\Http\Controllers\Api\V1\UsageController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,12 +52,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('projects/{project}/deployments', [DeploymentController::class, 'store'])->name('projects.deployments.store');
         Route::get('deployments/{deployment}', [DeploymentController::class, 'show'])->name('deployments.show');
         Route::get('deployments/{deployment}/logs', [DeploymentController::class, 'logs'])->name('deployments.logs');
+        Route::post('deployments/{deployment}/cancel', [DeploymentController::class, 'cancel'])->name('deployments.cancel');
         Route::post('deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->name('deployments.rollback');
 
         Route::get('projects/{project}/checks', [CheckController::class, 'index'])->name('projects.checks.index');
         Route::post('projects/{project}/checks/run', [CheckController::class, 'run'])->name('projects.checks.run');
         Route::get('projects/{project}/metrics', MetricController::class)->name('projects.metrics');
         Route::get('runtimes', RuntimeController::class)->name('runtimes');
+        Route::get('usage', UsageController::class)->name('usage');
 
         Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
         Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');

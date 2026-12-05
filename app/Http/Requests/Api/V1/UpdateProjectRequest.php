@@ -15,8 +15,11 @@ class UpdateProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:100', 'regex:/^[a-z0-9][a-z0-9-]*$/'],
+            // W24 General + Monitoring
+            'name' => ['sometimes', 'required', 'string', 'max:100', 'regex:/^[\pL\pN][\pL\pN .\-_]*$/u'],
             'interval_minutes' => ['sometimes', 'integer', 'in:1,5,10,30'],
+            'alert_failed_checks' => ['sometimes', 'integer', 'min:1', 'max:10'],
+            'paused' => ['sometimes', 'boolean'],
             'branch' => ['sometimes', 'string', 'max:255'],
             'environment' => ['sometimes', 'in:production,staging'],
         ];
