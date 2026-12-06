@@ -75,7 +75,7 @@ Scheduler menjalankan: `monitoring:run` (tiap menit), `queue:watch-failed` (tiap
 - Log: `storage/logs/laravel.log`. `queue:watch-failed` menulis error kalau ada job gagal dalam 1 jam terakhir. Pasang alert di log itu.
 - Job gagal: `php artisan queue:failed`, ulangi dengan `php artisan queue:retry all`.
 - **Sentry** terpasang (`sentry/sentry-laravel`). Isi `SENTRY_LARAVEL_DSN` di `.env` produksi dan pakai `SENTRY_TRACES_SAMPLE_RATE=0.1`. Kosongkan DSN untuk mematikannya. Error web, API, job, dan scheduler masuk ke project `venn-web` di Sentry. Tes tidak mengirim apa pun (DSN kosong di `phpunit.xml`).
-- Composer di mesin dengan PHP 8.4.0 gagal resolve karena paket terkunci minta 8.4.1. Di server pakai PHP 8.4.1+. Di laptop pakai `--ignore-platform-req=php`.
+- Paket yang terkunci butuh PHP 8.4.1+ (PHP 8.4.0 ditolak Composer). Laptop pengembangan sudah memakai PHP 8.4.28. Server juga harus 8.4.1 atau lebih baru.
 
 ## 5. Backup
 
