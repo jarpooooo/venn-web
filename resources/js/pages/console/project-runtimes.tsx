@@ -27,7 +27,7 @@ export default function ProjectRuntimes({
                             ? `${project.repo} asks for Node.js ${project.node_version} in package.json.`
                             : `${project.repo} does not pin a Node version in package.json, so Vercel builds it with its defaults below.`}
                     </p>
-                    <div className="mt-6 overflow-x-auto rounded-card border border-line bg-surface">
+                    <div className="surface-card mt-6 overflow-x-auto">
                         <table className="w-full min-w-[560px] text-left">
                             <thead className="bg-surface-subtle text-caption text-text-muted">
                                 <tr>
@@ -42,7 +42,7 @@ export default function ProjectRuntimes({
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="venn-stagger">
                                 {['Production', 'Staging'].map((env) => (
                                     <tr
                                         key={env}

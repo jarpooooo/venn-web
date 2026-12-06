@@ -159,17 +159,14 @@ export function DeploymentsTable({
             {/* Phones: one card per deploy instead of a wide table. */}
             <ul className="mt-5 flex flex-col gap-3 md:hidden">
                 {shown.length === 0 && (
-                    <li className="rounded-card border border-line bg-surface p-6 text-center text-small text-text-muted">
+                    <li className="surface-card p-6 text-center text-small text-text-muted">
                         {items.length === 0
                             ? 'No deploys yet.'
                             : 'No deployments match your filters.'}
                     </li>
                 )}
                 {shown.map((d) => (
-                    <li
-                        key={d.id}
-                        className="rounded-card border border-line bg-surface p-4"
-                    >
+                    <li key={d.id} className="surface-card p-4">
                         <div className="flex items-start justify-between gap-3">
                             <span className="min-w-0">
                                 <span className="flex items-center gap-2">
@@ -184,9 +181,9 @@ export function DeploymentsTable({
                                 </span>
                                 <span className="mt-0.5 block truncate text-caption text-text-muted">
                                     {showProject && d.project
-                                        ? `${d.project.name} · `
+                                        ? `${d.project.name}, `
                                         : ''}
-                                    {envLabel(d.environment)} · {d.branch} ·{' '}
+                                    {envLabel(d.environment)}, {d.branch},{' '}
                                     {ago(d.created_at)}
                                 </span>
                             </span>
@@ -223,7 +220,7 @@ export function DeploymentsTable({
                 ))}
             </ul>
 
-            <div className="mt-5 hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
+            <div className="surface-card mt-5 hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[860px] text-left">
                     <thead className="bg-surface-subtle text-caption text-text-muted">
                         <tr>
@@ -242,7 +239,7 @@ export function DeploymentsTable({
                             </th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="venn-stagger">
                         {shown.length === 0 && (
                             <tr>
                                 <td
@@ -304,7 +301,7 @@ export function DeploymentsTable({
                                     {d.status === 'queued' && d.queue_ahead ? (
                                         <span className="inline-flex items-center gap-1.5 text-caption font-medium text-text-body">
                                             <span className="size-[7px] rounded-full bg-text-muted" />
-                                            In queue · {d.queue_ahead} ahead
+                                            In queue, {d.queue_ahead} ahead
                                         </span>
                                     ) : (
                                         <DeployStatus status={d.status} />

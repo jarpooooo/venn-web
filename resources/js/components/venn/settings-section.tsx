@@ -14,9 +14,7 @@ export function SettingsSection({
                 <h2 className="text-body font-semibold">{title}</h2>
                 <p className="mt-1 text-small text-text-muted">{body}</p>
             </div>
-            <div className="divide-y divide-line rounded-card border border-line bg-surface">
-                {children}
-            </div>
+            <div className="surface-card divide-y divide-line">{children}</div>
         </section>
     );
 }

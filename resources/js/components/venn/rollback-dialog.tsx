@@ -94,7 +94,7 @@ export function RollbackDialog({
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3.5">
                     <span className="hidden text-caption text-text-muted sm:inline">
-                        Enter confirms · Esc cancels
+                        Enter confirms, Esc cancels
                     </span>
                     <div className="ml-auto flex gap-2">
                         <button

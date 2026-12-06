@@ -48,14 +48,14 @@ export default function Alerts({
                         )}
                     >
                         {t === 'open'
-                            ? `Open · ${open.length}`
-                            : `Resolved · ${resolved.length}`}
+                            ? `Open (${open.length})`
+                            : `Resolved (${resolved.length})`}
                     </button>
                 ))}
             </div>
 
             {shown.length === 0 ? (
-                <div className="mt-6 rounded-card border border-line bg-surface p-8 text-center">
+                <div className="surface-card mt-6 p-8 text-center">
                     <span className="mx-auto flex size-10 items-center justify-center rounded-field bg-tag-new-bg text-tag-new-fg">
                         <Icon name="check" size={18} />
                     </span>
@@ -105,12 +105,12 @@ export default function Alerts({
                                         {i.title}
                                     </span>
                                     <span className="block text-caption text-text-muted">
-                                        {i.project?.name} · started{' '}
+                                        {i.project?.name}, started{' '}
                                         {ago(i.started_at)}
                                         {i.status === 'acknowledged' &&
-                                            ' · acknowledged'}
+                                            ', acknowledged'}
                                         {i.resolved_at &&
-                                            ` · resolved ${ago(i.resolved_at)}`}
+                                            `, resolved ${ago(i.resolved_at)}`}
                                     </span>
                                 </span>
                                 <Icon

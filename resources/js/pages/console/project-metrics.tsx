@@ -161,7 +161,7 @@ function MetricCard({
     xLabels: string[];
 }) {
     return (
-        <section className="rounded-card border border-line bg-surface p-[15px]">
+        <section className="surface-card p-[15px]">
             <h3 className="text-small text-text-body">{title}</h3>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="text-[22px] font-bold">{value}</span>

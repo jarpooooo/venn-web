@@ -50,7 +50,7 @@ export default function ProjectLogs({
             <Head title={`${project.name} · Logs`} />
 
             {deployments.length === 0 ? (
-                <div className="rounded-card border border-line bg-surface p-8 text-center">
+                <div className="surface-card p-8 text-center">
                     <p className="text-body font-semibold">No logs yet</p>
                     <p className="mx-auto mt-1 max-w-[420px] text-small text-text-muted">
                         {project.source === 'url'
@@ -76,7 +76,7 @@ export default function ProjectLogs({
                             >
                                 {deployments.map((d) => (
                                     <option key={d.id} value={d.id}>
-                                        {d.commit_sha ?? d.id} · {d.status} ·{' '}
+                                        {d.commit_sha ?? d.id}, {d.status},{' '}
                                         {new Date(
                                             d.created_at,
                                         ).toLocaleString()}
@@ -123,7 +123,7 @@ export default function ProjectLogs({
                         </label>
                     </div>
 
-                    <div className="mt-5 overflow-x-auto rounded-card border border-line bg-surface font-mono text-small">
+                    <div className="surface-card mt-5 overflow-x-auto font-mono text-small">
                         {shown.length === 0 ? (
                             <p className="p-6 text-center font-sans text-text-muted">
                                 {logs.length === 0

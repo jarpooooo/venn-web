@@ -126,7 +126,7 @@ export default function ProjectSettings({
                     >
                         <span className="text-body">
                             {project.source === 'github'
-                                ? `${project.repo} · ${project.branch}`
+                                ? `${project.repo}, ${project.branch}`
                                 : 'URL monitor'}
                         </span>
                     </Row>

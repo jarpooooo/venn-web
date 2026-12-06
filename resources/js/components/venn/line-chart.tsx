@@ -88,7 +88,7 @@ export function LineChart({
                     id={id}
                     d={d}
                     fill="none"
-                    className={cn(stroke)}
+                    className={cn(stroke, 'venn-wipe')}
                     strokeWidth="1.5"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"

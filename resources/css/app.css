@@ -34,6 +34,8 @@
     --text-display--letter-spacing: -1.4px;
 
     --color-page: var(--venn-page);
+    --color-app: var(--venn-app-bg);
+    --color-chip-neutral: var(--venn-chip-neutral);
     --color-surface: var(--venn-surface);
     --color-surface-subtle: var(--venn-surface-subtle);
     --color-surface-muted: var(--venn-surface-muted);
@@ -72,12 +74,18 @@
     --color-danger-surface: var(--venn-danger-surface);
     --color-danger-icon-bg: var(--venn-danger-icon-bg);
 
+    --shadow-card: var(--venn-shadow-card);
+    --shadow-pop: var(--venn-shadow-pop);
+    --shadow-float: var(--venn-shadow-float);
+    --ease-venn: cubic-bezier(0.22, 1, 0.36, 1);
+
     --radius-control: var(--venn-radius-sm);
     --radius-field: var(--venn-radius-md);
     --radius-card: var(--venn-radius-lg);
     --radius-frame: var(--venn-radius-xl);
 
     --width-sidebar: var(--venn-sidebar-w);
+    --width-rail: var(--venn-rail-w);
     --height-topbar: var(--venn-topbar-h);
     --height-nav: var(--venn-nav-h);
     --container-site: var(--venn-container);
@@ -138,10 +146,20 @@
 :root {
     /* Surface */
     --venn-page: #ffffff;
+    /* Dashboard shell: a cool tint under white working surfaces */
+    --venn-app-bg: #f3f4fa;
     --venn-surface: #ffffff;
     --venn-surface-subtle: #f8f8fb; /* sidebar, footer */
     --venn-surface-muted: #ecedf5; /* akun, avatar proyek */
     --venn-selected: #ecedf5; /* toggle aktif */
+    --venn-chip-neutral: #ecedf5;
+    --venn-shadow-card:
+        0 1px 2px rgb(38 39 82 / 0.06), 0 6px 18px -10px rgb(38 39 82 / 0.14);
+    --venn-shadow-pop:
+        0 2px 4px rgb(38 39 82 / 0.07), 0 14px 28px -14px rgb(38 39 82 / 0.28);
+    --venn-shadow-float:
+        0 4px 10px rgb(38 39 82 / 0.1), 0 24px 48px -20px rgb(38 39 82 / 0.4);
+    --venn-focus: #3b3e9a;
 
     /* Text */
     --venn-text-strong: #262752;
@@ -190,14 +208,15 @@
     --venn-danger-icon-bg: #ffe3e3;
 
     /* Radius */
-    --venn-radius-sm: 6px; /* tombol kecil, nav item */
-    --venn-radius-md: 8px; /* input, tombol */
-    --venn-radius-lg: 10px; /* kartu */
-    --venn-radius-xl: 12px; /* jendela/frame */
+    --venn-radius-sm: 8px; /* tombol kecil, nav item */
+    --venn-radius-md: 10px; /* input, tombol */
+    --venn-radius-lg: 14px; /* kartu */
+    --venn-radius-xl: 18px; /* jendela/frame */
 
     /* Ukuran layout */
-    --venn-sidebar-w: 216px;
-    --venn-topbar-h: 52px;
+    --venn-sidebar-w: 232px;
+    --venn-rail-w: 68px;
+    --venn-topbar-h: 56px;
     --venn-nav-h: 72px;
     --venn-container: 1200px;
 
@@ -239,10 +258,19 @@
 
 .dark {
     --venn-page: #171830;
-    --venn-surface: #1e2040;
+    --venn-app-bg: #101125;
+    --venn-surface: #1b1d3b;
     --venn-surface-subtle: #121326;
     --venn-surface-muted: #23254a;
     --venn-selected: #34376b;
+    --venn-chip-neutral: #2a2c55;
+    --venn-shadow-card:
+        0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 22px -14px rgb(0 0 0 / 0.7);
+    --venn-shadow-pop:
+        0 1px 0 rgb(255 255 255 / 0.05) inset,
+        0 16px 32px -14px rgb(0 0 0 / 0.85);
+    --venn-shadow-float: 0 24px 56px -18px rgb(0 0 0 / 0.9);
+    --venn-focus: #ffde59;
 
     --venn-text-strong: #f2f3fa;
     --venn-text-body: #c3c5e0;
@@ -299,6 +327,209 @@
     }
 }
 
+/*
+ * Dashboard motion. One entrance per page, a response to touch, progress that
+ * moves. Everything sits inside no-preference, so the default state is visible
+ * and reduced motion (or no scripting) sees the finished page.
+ */
+@keyframes venn-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes venn-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes venn-ping {
+    0% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+    80%,
+    100% {
+        opacity: 0;
+        transform: scale(2.8);
+    }
+}
+
+@keyframes venn-draw {
+    from {
+        stroke-dashoffset: var(--venn-len, 400);
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes venn-wipe {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes venn-grow {
+    from {
+        transform: scaleY(0.15);
+        opacity: 0;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes venn-sheen {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@layer components {
+    /* The one working surface of the dashboard: white on the tinted shell. */
+    .surface-card {
+        background: var(--venn-surface);
+        border: 1px solid var(--venn-border);
+        border-radius: var(--venn-radius-lg);
+        box-shadow: var(--venn-shadow-card);
+    }
+
+    .venn-lift {
+        transition:
+            transform 220ms var(--ease-venn),
+            box-shadow 220ms var(--ease-venn),
+            border-color 160ms ease;
+    }
+
+    .venn-lift:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--venn-shadow-pop);
+        border-color: var(--venn-border-strong);
+    }
+
+    .venn-press {
+        transition:
+            transform 120ms var(--ease-venn),
+            background-color 160ms ease,
+            opacity 160ms ease;
+    }
+
+    .venn-press:active {
+        transform: scale(0.97);
+    }
+
+    /* Loading placeholder: a slow sheen across a muted block. */
+    .venn-skeleton {
+        border-radius: var(--venn-radius-sm);
+        background: linear-gradient(
+            100deg,
+            var(--venn-surface-muted) 30%,
+            var(--venn-surface-subtle) 50%,
+            var(--venn-surface-muted) 70%
+        );
+        background-size: 200% 100%;
+    }
+
+    /* Live state: a ring that leaves the dot, for building and live. */
+    .venn-pulse {
+        position: relative;
+    }
+
+    .venn-pulse::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: inherit;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .venn-page {
+        animation: venn-rise 420ms var(--ease-venn) both;
+    }
+
+    .venn-stagger > * {
+        animation: venn-rise 520ms var(--ease-venn) both;
+    }
+
+    .venn-stagger > :nth-child(1) {
+        animation-delay: 40ms;
+    }
+    .venn-stagger > :nth-child(2) {
+        animation-delay: 90ms;
+    }
+    .venn-stagger > :nth-child(3) {
+        animation-delay: 140ms;
+    }
+    .venn-stagger > :nth-child(4) {
+        animation-delay: 190ms;
+    }
+    .venn-stagger > :nth-child(5) {
+        animation-delay: 240ms;
+    }
+    .venn-stagger > :nth-child(6) {
+        animation-delay: 290ms;
+    }
+    .venn-stagger > :nth-child(7) {
+        animation-delay: 330ms;
+    }
+    .venn-stagger > :nth-child(8) {
+        animation-delay: 370ms;
+    }
+    .venn-stagger > :nth-child(n + 9) {
+        animation-delay: 400ms;
+    }
+
+    .venn-skeleton {
+        animation: venn-sheen 1.6s linear infinite;
+    }
+
+    .venn-pulse::after {
+        animation: venn-ping 1.8s var(--ease-venn) infinite;
+    }
+
+    .venn-draw {
+        stroke-dasharray: var(--venn-len, 400);
+        animation: venn-draw 900ms var(--ease-venn) 120ms both;
+    }
+
+    .venn-wipe {
+        animation: venn-wipe 900ms var(--ease-venn) 120ms both;
+    }
+
+    .venn-grow {
+        transform-origin: bottom;
+        animation: venn-grow 600ms var(--ease-venn) both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -306,6 +537,44 @@
 
     body {
         @apply bg-background text-foreground;
+        font-feature-settings: 'cv11', 'ss03';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+        scrollbar-color: var(--venn-border-strong) transparent;
+    }
+
+    ::selection {
+        background: var(--venn-selected);
+        color: var(--venn-text-strong);
+    }
+
+    input,
+    textarea {
+        caret-color: var(--venn-focus);
+    }
+
+    /* Numbers line up in every table and stat. */
+    table,
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    :where(
+        a,
+        button,
+        [role='button'],
+        [role='tab'],
+        [role='radio'],
+        input,
+        select,
+        textarea,
+        summary
+    ):focus-visible {
+        outline: 2px solid var(--venn-focus);
+        outline-offset: 2px;
+        transition: none;
     }
 
     /* Phones: every control is at least 40px tall (inline text links are exempt,

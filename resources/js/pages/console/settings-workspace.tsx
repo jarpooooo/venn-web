@@ -167,7 +167,7 @@ export default function SettingsWorkspace({
                                         : 'GitHub not connected'}
                                 </span>
                                 <span className="block text-caption text-text-muted">
-                                    GitHub · public repositories only
+                                    GitHub, public repositories only
                                 </span>
                             </span>
                         </span>

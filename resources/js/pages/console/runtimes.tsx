@@ -36,7 +36,7 @@ export default function Runtimes({ projects }: { projects: ConsoleProject[] }) {
                     </Link>
                 </div>
             ) : (
-                <div className="mt-3 overflow-x-auto rounded-card border border-line bg-surface">
+                <div className="surface-card mt-3 overflow-x-auto">
                     <table className="w-full min-w-[640px] text-left">
                         <thead className="bg-surface-subtle text-caption text-text-muted">
                             <tr>
@@ -48,7 +48,7 @@ export default function Runtimes({ projects }: { projects: ConsoleProject[] }) {
                                 <th className="py-3 font-medium">Status</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="venn-stagger">
                             {projects.map((p) => (
                                 <tr
                                     key={p.id}
@@ -85,7 +85,7 @@ export default function Runtimes({ projects }: { projects: ConsoleProject[] }) {
             <h2 className="mt-8 text-[15px] font-semibold">
                 Defaults for new projects
             </h2>
-            <dl className="mt-3 grid grid-cols-2 rounded-card border border-line bg-surface md:grid-cols-4">
+            <dl className="surface-card mt-3 grid grid-cols-2 md:grid-cols-4">
                 {DEFAULTS.map((d, i) => (
                     <div
                         key={d.label}

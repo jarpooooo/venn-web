@@ -14,7 +14,7 @@ import {
     type ConsoleProject,
 } from '@/types/console';
 
-const card = 'rounded-card border border-line bg-surface';
+const card = 'surface-card';
 const btnSecondary =
     'inline-flex h-8 items-center gap-2 rounded-control border border-line-strong bg-surface px-3 text-small font-semibold hover:bg-surface-muted disabled:opacity-40';
 
@@ -99,7 +99,7 @@ export default function ProjectOverview({
                     </div>
                 </div>
 
-                <div className="grid gap-6 p-[19px] lg:grid-cols-[300px_1fr] lg:gap-12 xl:gap-28">
+                <div className="grid gap-6 p-5 lg:grid-cols-[300px_1fr] lg:gap-12 xl:gap-28">
                     <ResponseChart checks={recentChecks} project={project} />
 
                     <dl className="grid content-start gap-y-3.5 text-small sm:grid-cols-2 sm:gap-x-10">
@@ -141,7 +141,7 @@ export default function ProjectOverview({
                             <dd className="mt-1 font-semibold">
                                 {project.monitoring.paused
                                     ? 'Paused'
-                                    : `Every ${project.monitoring.interval_minutes} min · alert after ${project.monitoring.alert_failed_checks} failed`}
+                                    : `Every ${project.monitoring.interval_minutes} min, alert after ${project.monitoring.alert_failed_checks} failed`}
                             </dd>
                         </div>
                         <div>
@@ -281,11 +281,11 @@ export default function ProjectOverview({
                                         {c.ok ? 'Up' : (c.error ?? 'Down')}
                                     </span>
                                     <span className="text-text-muted">
-                                        {c.status_code ?? '—'} ·{' '}
+                                        {c.status_code ?? '—'},{' '}
                                         {c.response_time_ms !== null
                                             ? `${c.response_time_ms} ms`
-                                            : '—'}{' '}
-                                        · {ago(c.checked_at)}
+                                            : '—'}
+                                        , {ago(c.checked_at)}
                                     </span>
                                 </li>
                             ))}
@@ -333,7 +333,7 @@ function ResponseChart({
     return (
         <div className="rounded-field bg-surface-muted p-3">
             <p className="text-caption text-text-body">
-                Response time · last {points.length} checks
+                Response time, last {points.length} checks
             </p>
             <p
                 className={cn(
@@ -344,15 +344,16 @@ function ResponseChart({
                 {last.ok ? `${last.response_time_ms} ms` : 'Down'}
             </p>
             <div className="mt-3 flex h-24 items-end gap-[3px]" aria-hidden>
-                {points.map((c) => (
+                {points.map((c, i) => (
                     <span
                         key={c.id}
-                        title={`${c.ok ? `${c.response_time_ms} ms` : 'Down'} · ${ago(c.checked_at)}`}
+                        title={`${c.ok ? `${c.response_time_ms} ms` : 'Down'}, ${ago(c.checked_at)}`}
                         className={cn(
-                            'w-full min-w-[3px] rounded-[2px]',
+                            'venn-grow w-full min-w-[3px] rounded-[2px]',
                             c.ok ? 'bg-uptime-up' : 'bg-danger',
                         )}
                         style={{
+                            animationDelay: `${i * 18}ms`,
                             height: c.ok
                                 ? `${Math.max(8, ((c.response_time_ms ?? 0) / max) * 100)}%`
                                 : '100%',

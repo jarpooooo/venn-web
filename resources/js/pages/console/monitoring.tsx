@@ -52,7 +52,7 @@ export default function Monitoring({
                 <p className="text-small text-text-muted">
                     {health.uptime === null
                         ? 'No checks in the last 30 days'
-                        : `Workspace ${health.uptime}% · ${health.checks} checks in 30 days`}
+                        : `Workspace ${health.uptime}%, ${health.checks} checks in 30 days`}
                 </p>
             </div>
 
@@ -69,7 +69,7 @@ export default function Monitoring({
                     </Link>
                 </div>
             ) : (
-                <div className="mt-3 overflow-x-auto rounded-card border border-line bg-surface">
+                <div className="surface-card mt-3 overflow-x-auto">
                     <table className="w-full text-left md:min-w-[900px]">
                         <thead className="bg-surface-subtle text-caption text-text-muted">
                             <tr>
@@ -90,7 +90,7 @@ export default function Monitoring({
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="venn-stagger">
                             {rows.map((r) => (
                                 <tr
                                     key={r.project.id}
@@ -170,7 +170,7 @@ export default function Monitoring({
             </div>
 
             <div className="mt-7 grid gap-5 lg:grid-cols-2">
-                <section className="rounded-card border border-line bg-surface px-[19px] pt-4 pb-4">
+                <section className="surface-card px-[19px] pt-4 pb-4">
                     <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
                         <h2 className="text-[15px] font-semibold">
                             Alert rules
@@ -196,7 +196,7 @@ export default function Monitoring({
                                         </span>
                                         <span className="block text-caption text-text-muted">
                                             {p.monitoring.paused
-                                                ? 'Paused · no alerts'
+                                                ? 'Paused, no alerts'
                                                 : `Alert after ${p.monitoring.alert_failed_checks} failed checks in a row`}
                                         </span>
                                     </span>
@@ -212,11 +212,11 @@ export default function Monitoring({
                     )}
                 </section>
 
-                <section className="rounded-card border border-line bg-surface px-[19px] pt-4 pb-4">
+                <section className="surface-card px-[19px] pt-4 pb-4">
                     <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
                         <h2 className="text-[15px] font-semibold">Incidents</h2>
                         <span className="text-small text-text-muted">
-                            Last 30 days · {incidents.length}
+                            Last 30 days ({incidents.length})
                         </span>
                     </div>
                     {incidents.length === 0 ? (
@@ -238,7 +238,7 @@ export default function Monitoring({
                                             {inc.title}
                                         </Link>
                                         <span className="block text-caption text-text-muted">
-                                            {inc.project?.name} ·{' '}
+                                            {inc.project?.name},{' '}
                                             {ago(inc.started_at)}
                                         </span>
                                     </span>

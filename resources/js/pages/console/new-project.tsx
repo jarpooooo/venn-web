@@ -42,6 +42,7 @@ export default function NewProject({
     return (
         <VennAppLayout
             title={source === 'github' ? 'Import from GitHub' : 'New project'}
+            heading={false}
         >
             <Head
                 title={
@@ -206,7 +207,7 @@ function MonitorUrl({ disabled }: { disabled: boolean }) {
             <form
                 onSubmit={submit}
                 noValidate
-                className="mt-6 rounded-card border border-line bg-surface p-6"
+                className="surface-card mt-6 p-6"
             >
                 <Field label="Name" error={errors.name}>
                     {(id, invalid) => (
@@ -485,7 +486,7 @@ function ImportFromGithub({
                     </label>
                 </div>
 
-                <ul className="mt-4 overflow-hidden rounded-card border border-line bg-surface">
+                <ul className="surface-card mt-4 overflow-hidden">
                     {!connected && (
                         <li className="flex flex-col items-center gap-3 px-5 py-8 text-center text-body text-text-muted">
                             Connect GitHub to see your public repositories.
@@ -519,7 +520,7 @@ function ImportFromGithub({
                                     </span>
                                 </span>
                                 <span className="block text-caption text-text-muted">
-                                    {r.language} · updated {ago(r.updated_at)}
+                                    {r.language}, updated {ago(r.updated_at)}
                                 </span>
                             </span>
                             {r.imported ? (
@@ -562,7 +563,7 @@ function ImportFromGithub({
                 </p>
             </div>
 
-            <aside className="h-fit rounded-card border border-line bg-surface p-[19px] lg:mt-[82px]">
+            <aside className="surface-card h-fit p-[19px] lg:mt-[82px]">
                 <h2 className="text-body font-semibold">Other ways to start</h2>
                 <h3 className="mt-5 text-small font-semibold">
                     Just watch a website

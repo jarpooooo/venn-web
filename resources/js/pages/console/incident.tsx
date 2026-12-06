@@ -73,7 +73,7 @@ export default function Incident({
         .sort((a, b) => a.at.localeCompare(b.at));
 
     return (
-        <VennAppLayout title="Incident" project={project}>
+        <VennAppLayout title="Incident" heading={false} project={project}>
             <Head title={incident.title} />
 
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -94,7 +94,7 @@ export default function Incident({
                     </span>
                     <h1 className="mt-2 text-h3 font-bold">{incident.title}</h1>
                     <p className="mt-1 text-small text-text-muted">
-                        {project.name} · started {ago(incident.started_at)}
+                        {project.name}, started {ago(incident.started_at)}
                     </p>
                 </div>
                 {!resolved && (
@@ -141,7 +141,7 @@ export default function Incident({
             </div>
 
             <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-                <section className="rounded-card border border-line bg-surface p-[19px]">
+                <section className="surface-card p-[19px]">
                     <h2 className="text-body font-semibold">Timeline</h2>
                     <ol className="mt-4 flex flex-col gap-3">
                         {timeline.map((t, i) => (
@@ -160,7 +160,7 @@ export default function Incident({
                     </ol>
                 </section>
 
-                <section className="h-fit rounded-card border border-line bg-surface p-[19px]">
+                <section className="surface-card h-fit p-[19px]">
                     <h2 className="text-body font-semibold">Linked deploy</h2>
                     {linkedDeployment ? (
                         <div className="mt-3 text-small">
@@ -174,7 +174,7 @@ export default function Incident({
                                 />
                             </p>
                             <p className="mt-1 text-text-muted">
-                                {linkedDeployment.branch} ·{' '}
+                                {linkedDeployment.branch},{' '}
                                 {ago(linkedDeployment.created_at)}
                             </p>
                         </div>

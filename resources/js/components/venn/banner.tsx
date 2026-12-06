@@ -20,7 +20,7 @@ export function Banner({
         <div
             role="status"
             className={cn(
-                'mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface-muted px-4 py-3 sm:px-[17px]',
+                'venn-page mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface-muted px-4 py-3 sm:px-[17px]',
                 className,
             )}
         >

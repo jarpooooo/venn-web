@@ -139,7 +139,7 @@ export default function ResetPassword({
                                             : 'text-success',
                                     )}
                                 >
-                                    {LABELS[score]} · {pw.length} characters
+                                    {LABELS[score]}, {pw.length} characters
                                 </p>
                             </>
                         )

@@ -236,14 +236,17 @@ function Overview({
                 </div>
             </div>
 
-            <div className="mt-6 grid gap-9 xl:grid-cols-[minmax(0,423px)_1fr]">
-                <div className="flex flex-col gap-6">
+            <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,423px)_1fr]">
+                <div className="venn-stagger flex flex-col gap-6">
                     <HealthCard health={health} />
                     <AlertsBlock incidents={incidents} />
                     <RecentDeployments items={deployments} />
                 </div>
 
-                <section aria-labelledby="projects-h">
+                <section
+                    aria-labelledby="projects-h"
+                    className="max-xl:order-first"
+                >
                     <h2 id="projects-h" className="text-title font-semibold">
                         Projects
                     </h2>
@@ -264,7 +267,7 @@ function Overview({
                             </button>
                         </div>
                     ) : view === 'grid' ? (
-                        <ul className="mt-3 grid gap-4 sm:grid-cols-2 md:max-lg:grid-cols-1">
+                        <ul className="venn-stagger mt-3 grid gap-4 sm:grid-cols-2 md:max-lg:grid-cols-1">
                             {shown.map((p) => (
                                 <li key={p.id}>
                                     <ProjectCard project={p} />
@@ -295,24 +298,24 @@ function projectLine(p: ConsoleProject): string {
     if (p.source === 'url') {
         return p.monitoring.paused
             ? 'Monitoring paused'
-            : `Checks every ${p.monitoring.interval_minutes} min · ${p.last_check_at ? `last check ${ago(p.last_check_at)}` : 'no checks yet'}`;
+            : `Every ${p.monitoring.interval_minutes} min, ${p.last_check_at ? `checked ${ago(p.last_check_at)}` : 'no checks yet'}`;
     }
 
     const d = p.latest_deployment;
 
     return d
-        ? `${d.status === 'queued' ? 'Queued' : 'Deployed'} ${d.commit_sha ?? ''} · ${d.environment === 'production' ? 'Production' : 'Staging'}`
-        : `Not deployed yet · ${p.branch ?? 'main'}`;
+        ? `${d.status === 'queued' ? 'Queued' : 'Deployed'} ${d.commit_sha ?? ''} to ${d.environment === 'production' ? 'production' : 'staging'}`
+        : `Not deployed yet, branch ${p.branch ?? 'main'}`;
 }
 
 function ProjectCard({ project: p }: { project: ConsoleProject }) {
     return (
         <Link
             href={`/projects/${p.id}`}
-            className="block rounded-card border border-line bg-surface px-[15px] pt-[15px] pb-3 transition-colors hover:border-line-strong"
+            className="surface-card venn-lift venn-press block px-4 pt-4 pb-3.5"
         >
-            <div className="flex items-start gap-6">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-surface-muted text-caption font-semibold">
+            <div className="flex items-start gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-chip-neutral text-caption font-semibold">
                     {p.initials}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -323,24 +326,23 @@ function ProjectCard({ project: p }: { project: ConsoleProject }) {
                         {projectAddress(p)}
                     </span>
                 </span>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
-                <p className="flex min-w-0 items-center gap-2 pl-2 text-caption font-medium">
-                    <Icon
-                        name={p.source === 'url' ? 'activity' : 'deploy'}
-                        size={13}
-                    />
-                    <span className="truncate">{projectLine(p)}</span>
-                </p>
                 <ProjectStateDot state={p.state} />
             </div>
+            <p className="mt-4 flex min-w-0 items-center gap-2 border-t border-line pt-3 text-caption font-medium text-text-body">
+                <Icon
+                    name={p.source === 'url' ? 'activity' : 'deploy'}
+                    size={14}
+                    className="shrink-0 text-text-muted"
+                />
+                <span className="truncate">{projectLine(p)}</span>
+            </p>
         </Link>
     );
 }
 
 function ProjectTable({ items }: { items: ConsoleProject[] }) {
     return (
-        <div className="mt-3 overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="surface-card mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-small">
                 <thead className="bg-surface-subtle text-caption text-text-muted">
                     <tr>
@@ -350,7 +352,7 @@ function ProjectTable({ items }: { items: ConsoleProject[] }) {
                         <th className="px-4 py-2.5 font-semibold">Status</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="venn-stagger">
                     {items.map((p) => (
                         <tr
                             key={p.id}
@@ -404,7 +406,7 @@ function HealthCard({ health }: { health: Health }) {
             <h2 id="health-h" className="text-title font-semibold">
                 Health
             </h2>
-            <div className="mt-3 rounded-card border border-line bg-surface px-[19px] pt-3.5 pb-4">
+            <div className="surface-card mt-3 px-5 pt-4 pb-5">
                 <div className="flex items-center justify-between">
                     <p className="text-[15px] font-semibold">
                         Last {health.days} days
@@ -439,7 +441,7 @@ function AlertsBlock({ incidents }: { incidents: ConsoleIncident[] }) {
                 Alerts
             </h2>
             {incidents.length === 0 ? (
-                <p className="mt-3 rounded-card border border-line bg-surface p-4 text-small text-text-muted">
+                <p className="surface-card mt-3 p-4 text-small text-text-muted">
                     No open alerts.
                 </p>
             ) : (
@@ -454,7 +456,7 @@ function AlertsBlock({ incidents }: { incidents: ConsoleIncident[] }) {
                         <div className="min-w-0">
                             <p className="text-body font-semibold">{a.title}</p>
                             <p className="mt-0.5 text-caption text-text-muted">
-                                {a.project?.name} · {ago(a.started_at)}
+                                {a.project?.name}, {ago(a.started_at)}
                             </p>
                             <Link
                                 href={`/alerts/${a.id}`}
@@ -485,12 +487,12 @@ function RecentDeployments({ items }: { items: ConsoleDeployment[] }) {
                 </Link>
             </div>
             {items.length === 0 ? (
-                <p className="mt-3 rounded-card border border-line bg-surface p-4 text-small text-text-muted">
+                <p className="surface-card mt-3 p-4 text-small text-text-muted">
                     No deploys yet. Import a project from GitHub and press
                     Deploy.
                 </p>
             ) : (
-                <ul className="mt-3 overflow-hidden rounded-card border border-line bg-surface">
+                <ul className="venn-stagger surface-card mt-3 overflow-hidden">
                     {items.map((d) => (
                         <li
                             key={d.id}
@@ -508,8 +510,8 @@ function RecentDeployments({ items }: { items: ConsoleDeployment[] }) {
                                     <span className="block text-caption text-text-muted">
                                         {d.environment === 'production'
                                             ? 'Production'
-                                            : 'Staging'}{' '}
-                                        · {ago(d.created_at)}
+                                            : 'Staging'}
+                                        , {ago(d.created_at)}
                                     </span>
                                 </span>
                                 <DeployStatus status={d.status} />
