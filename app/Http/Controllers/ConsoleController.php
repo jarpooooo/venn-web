@@ -235,16 +235,20 @@ class ConsoleController extends Controller
     private function health(User $user, int $days): array
     {
         $since = now()->subDays($days);
-        $checks = Check::ownedBy($user)->where('checked_at', '>=', $since);
-        $total = (clone $checks)->count();
-        $deploys = Deployment::ownedBy($user)->where('created_at', '>=', $since);
+
+        $c = Check::ownedBy($user)->where('checked_at', '>=', $since)
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN ok THEN 1 ELSE 0 END) as passed')->toBase()->first();
+        $d = Deployment::ownedBy($user)->where('created_at', '>=', $since)
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed")->toBase()->first();
+
+        $total = (int) $c->total;
 
         return [
             'days' => $days,
             'checks' => $total,
-            'uptime' => $total ? round((clone $checks)->where('ok', true)->count() / $total * 100, 2) : null,
-            'deploys' => (clone $deploys)->count(),
-            'failed_deploys' => (clone $deploys)->where('status', 'failed')->count(),
+            'uptime' => $total ? round((int) $c->passed / $total * 100, 2) : null,
+            'deploys' => (int) $d->total,
+            'failed_deploys' => (int) $d->failed,
         ];
     }
 }

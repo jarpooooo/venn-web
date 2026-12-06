@@ -89,15 +89,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function currentWorkspace(): ?Workspace
     {
-        if ($this->current_workspace_id && $chosen = $this->workspaces()->find($this->current_workspace_id)) {
-            return $chosen;
+        // Looked up once per request: the shared props, the page and the limits all ask.
+        if ($this->resolvedWorkspaceFor !== $this->current_workspace_id || $this->resolvedWorkspace === null) {
+            $this->resolvedWorkspaceFor = $this->current_workspace_id;
+            $this->resolvedWorkspace = $this->workspaces()
+                ->orderByRaw('id = ? desc', [$this->current_workspace_id ?? 0])
+                ->orderByRaw("type = 'personal' desc")
+                ->oldest('id')
+                ->first();
         }
 
-        return $this->workspaces()
-            ->orderByRaw("type = 'personal' desc")
-            ->oldest('id')
-            ->first();
+        return $this->resolvedWorkspace;
     }
+
+    private ?Workspace $resolvedWorkspace = null;
+
+    private ?int $resolvedWorkspaceFor = null;
 
     /** @return HasOne<NotificationSetting, $this> */
     public function notificationSetting(): HasOne

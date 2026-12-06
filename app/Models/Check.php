@@ -49,6 +49,6 @@ class Check extends Model
      */
     public function scopeOwnedBy(Builder $query, User $user): Builder
     {
-        return $query->whereHas('project', fn (Builder $p) => $p->ownedBy($user));
+        return $query->whereIn($query->qualifyColumn('project_id'), Project::ownedBy($user)->select('projects.id'));
     }
 }

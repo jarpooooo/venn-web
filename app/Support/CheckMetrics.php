@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Project;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /** Response time, uptime and error rate of a project, from its stored checks. */
 class CheckMetrics
@@ -22,11 +23,14 @@ class CheckMetrics
 
         $buckets = array_fill(0, $count, ['ok' => 0, 'total' => 0, 'ms' => 0, 'timed' => 0]);
 
-        $rows = $project->checks()->where('checked_at', '>=', $start)->where('checked_at', '<=', $end)
+        // Plain rows, not models: 1-minute checks are ~43k rows a month.
+        $rows = DB::table('checks')->where('project_id', $project->id)
+            ->where('checked_at', '>=', $start->toDateTimeString())->where('checked_at', '<=', $end->toDateTimeString())
             ->select(['checked_at', 'ok', 'response_ms'])->cursor();
+        $startTs = $start->getTimestamp();
 
         foreach ($rows as $check) {
-            $i = min($count - 1, intdiv((int) $start->diffInMinutes($check->checked_at, true), $minutes));
+            $i = min($count - 1, max(0, intdiv(strtotime($check->checked_at.' UTC') - $startTs, 60 * $minutes)));
             $buckets[$i]['total']++;
             $buckets[$i]['ok'] += $check->ok ? 1 : 0;
 
