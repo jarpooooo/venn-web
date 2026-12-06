@@ -1,10 +1,11 @@
-import { Head } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { Head, usePage } from '@inertiajs/react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/venn/icon';
 import { ThemedImage } from '@/components/venn/themed-image';
 import {
     olderReleases,
     releases,
+    webReleases,
     type ChangeTag,
     type Release,
 } from '@/data/changelog';
@@ -18,9 +19,65 @@ const tagStyle: Record<ChangeTag, string> = {
     Fixed: 'bg-tag-fixed-bg text-tag-fixed-fg',
 };
 
+type Tab = 'app' | 'web';
+
+const tabs: { id: Tab; label: string; blurb: string }[] = [
+    {
+        id: 'app',
+        label: 'App',
+        blurb: 'Updates to the Venn desktop app.',
+    },
+    {
+        id: 'web',
+        label: 'Web',
+        blurb: 'Updates to the website and the dashboard, newest first.',
+    },
+];
+
 export default function Changelog() {
+    const { url } = usePage();
+    const [tab, setTab] = useState<Tab>(
+        new URLSearchParams(url.split('?')[1] ?? '').get('tab') === 'web'
+            ? 'web'
+            : 'app',
+    );
     const [showOlder, setShowOlder] = useState(false);
-    const list = showOlder ? [...releases, ...olderReleases] : releases;
+    const appList = showOlder ? [...releases, ...olderReleases] : releases;
+    const list = tab === 'web' ? webReleases : appList;
+    const active = tabs.find((t) => t.id === tab) ?? tabs[0];
+
+    const pick = (next: Tab) => {
+        setTab(next);
+
+        try {
+            const q = new URLSearchParams(window.location.search);
+            if (next === 'web') {
+                q.set('tab', 'web');
+            } else {
+                q.delete('tab');
+            }
+
+            const qs = q.toString();
+            window.history.replaceState(
+                window.history.state,
+                '',
+                window.location.pathname + (qs ? `?${qs}` : ''),
+            );
+        } catch {
+            // The tab still works without a shareable URL.
+        }
+    };
+
+    const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') {
+            return;
+        }
+
+        e.preventDefault();
+        const next: Tab = tab === 'app' ? 'web' : 'app';
+        pick(next);
+        document.getElementById(`tab-${next}`)?.focus();
+    };
 
     return (
         <>
@@ -29,25 +86,65 @@ export default function Changelog() {
                 <Header />
 
                 <div className={cn(container, 'pb-12')}>
-                    {list.map((r, i) => (
-                        <ReleaseEntry
-                            key={r.version}
-                            release={r}
-                            fresh={i >= releases.length}
-                        />
-                    ))}
-
-                    {!showOlder && (
-                        <div className="border-t border-line pt-12 md:pl-[280px]">
+                    <div
+                        role="tablist"
+                        aria-label="Changelog"
+                        onKeyDown={onKey}
+                        className="flex gap-1 border-b border-line"
+                    >
+                        {tabs.map((t) => (
                             <button
+                                key={t.id}
+                                id={`tab-${t.id}`}
                                 type="button"
-                                onClick={() => setShowOlder(true)}
-                                className="inline-flex h-12 items-center rounded-card border border-line-strong bg-surface px-5 text-nav font-semibold text-text-strong hover:bg-surface-muted"
+                                role="tab"
+                                aria-selected={tab === t.id}
+                                aria-controls="changelog-panel"
+                                tabIndex={tab === t.id ? 0 : -1}
+                                onClick={() => pick(t.id)}
+                                className={cn(
+                                    '-mb-px h-12 border-b-2 px-5 text-nav font-semibold transition-colors',
+                                    tab === t.id
+                                        ? 'border-text-strong text-text-strong'
+                                        : 'border-transparent text-text-muted hover:text-text-strong',
+                                )}
                             >
-                                Load older updates
+                                {t.label}
                             </button>
-                        </div>
-                    )}
+                        ))}
+                    </div>
+
+                    <div
+                        key={tab}
+                        id="changelog-panel"
+                        role="tabpanel"
+                        aria-labelledby={`tab-${tab}`}
+                        className="venn-page"
+                    >
+                        <p className="py-5 text-small text-text-muted">
+                            {active.blurb}
+                        </p>
+
+                        {list.map((r, i) => (
+                            <ReleaseEntry
+                                key={r.version}
+                                release={r}
+                                fresh={tab === 'app' && i >= releases.length}
+                            />
+                        ))}
+
+                        {tab === 'app' && !showOlder && (
+                            <div className="border-t border-line pt-12 md:pl-[280px]">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowOlder(true)}
+                                    className="inline-flex h-12 items-center rounded-card border border-line-strong bg-surface px-5 text-nav font-semibold text-text-strong hover:bg-surface-muted"
+                                >
+                                    Load older updates
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         </>
@@ -84,7 +181,8 @@ function Header() {
                     Changelog
                 </h1>
                 <p className="mt-2 text-lead text-text-muted">
-                    New features, improvements and fixes in Venn.
+                    New features, improvements and fixes in the Venn app and the
+                    website.
                 </p>
 
                 {state === 'done' ? (
@@ -170,7 +268,7 @@ function ReleaseEntry({
 }) {
     return (
         <article
-            id={r.version}
+            id={r.version.replace(/\s+/g, '-').toLowerCase()}
             className={cn(
                 'grid scroll-mt-24 gap-4 border-t border-line pt-12 pb-[60px] md:grid-cols-[280px_1fr] md:gap-0',
                 fresh &&
@@ -178,7 +276,12 @@ function ReleaseEntry({
             )}
         >
             <div className="flex items-center gap-3 md:block md:pt-1.5">
-                <p className="font-mono text-small text-text-body">{r.date}</p>
+                <p className="font-mono text-small text-text-body">
+                    {r.date}
+                    {r.time && (
+                        <span className="ml-2 text-text-muted">{r.time}</span>
+                    )}
+                </p>
                 <span className="inline-flex h-6 items-center rounded-control bg-surface-muted px-2.5 text-caption font-semibold text-text-body md:mt-3">
                     {r.version}
                 </span>
