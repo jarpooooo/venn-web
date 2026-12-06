@@ -78,3 +78,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::get('sitemap.xml', function () {
+    $paths = ['/', '/download', '/changelog', '/contact', '/docs', '/about'];
+    $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
+    foreach ($paths as $path) {
+        $xml .= '<url><loc>'.e(url($path)).'</loc></url>';
+    }
+
+    return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');

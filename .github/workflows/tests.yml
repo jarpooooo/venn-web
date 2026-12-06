@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - master
   pull_request:
 
 permissions:
@@ -36,3 +37,6 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Build frontend
+        run: npm run build

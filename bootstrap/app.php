@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -38,6 +39,15 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') && $response instanceof JsonResponse && in_array($response->getStatusCode(), [401, 403, 404, 405], true)) {
                 $payload = $response->getData(true);
                 $response->setData(['message' => $payload['message'] ?? 'Error.', 'errors' => (object) []]);
+            }
+
+            // Pages (not API, not debug): our own error page instead of the framework's.
+            $status = $response->getStatusCode();
+
+            if (! $request->is('api/*') && ! config('app.debug') && in_array($status, [403, 404, 419, 429, 500, 503], true)) {
+                return Inertia::render('error', ['status' => $status])
+                    ->toResponse($request)
+                    ->setStatusCode($status);
             }
 
             return $response;

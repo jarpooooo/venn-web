@@ -66,7 +66,10 @@ node tests/visual/qa.mjs
 
 ## Belum dikerjakan
 
-- Menyimpan laporan dari halaman Report.
-- Rollback instan Vercel (sekarang rollback membangun ulang commit lama), batalkan deploy yang sedang building, domain custom.
+- Rollback instan Vercel (sekarang rollback membangun ulang commit lama) dan domain custom.
+- Pemantau error (Sentry dan sejenisnya): butuh paket baru, belum dipasang.
+- Tombol ganti workspace di sidebar (API `PUT /api/v1/me/workspace` sudah ada).
+- Tes browser otomatis di CI (QA visual masih manual).
+- GitHub login dan deploy belum dicoba lewat akun produksi sungguhan.
 
-Dokumentasi API: [docs/api.md](docs/api.md).
+Dokumentasi API: [docs/api.md](docs/api.md). Menjalankan di server, backup, ganti token: [docs/deploy.md](docs/deploy.md).

@@ -24,6 +24,9 @@ Mostly mock API. Endpoints return fake data from `app/Support/Mock.php` (marked 
 | POST   | `/api/v1/workspaces`                           | yes         |
 | GET    | `/api/v1/workspaces/{id}`                      | yes         |
 | PATCH  | `/api/v1/workspaces/{id}`                      | yes         |
+| DELETE | `/api/v1/workspaces/{id}`                      | yes         |
+| GET    | `/api/v1/workspaces/{id}/export`               | yes (5/min) |
+| PUT    | `/api/v1/me/workspace`                         | yes         |
 | GET    | `/api/v1/projects?search=&status=`             | yes         |
 | POST   | `/api/v1/projects`                             | yes         |
 | GET    | `/api/v1/projects/{id}`                        | yes         |
@@ -37,6 +40,7 @@ Mostly mock API. Endpoints return fake data from `app/Support/Mock.php` (marked 
 | POST   | `/api/v1/projects/{id}/deployments`            | yes         |
 | GET    | `/api/v1/deployments/{id}`                     | yes         |
 | GET    | `/api/v1/deployments/{id}/logs?level=error`    | yes         |
+| POST   | `/api/v1/deployments/{id}/cancel`              | yes         |
 | POST   | `/api/v1/deployments/{id}/rollback`            | yes         |
 | GET    | `/api/v1/projects/{id}/checks?range=24h`       | yes         |
 | POST   | `/api/v1/projects/{id}/checks/run`             | yes         |
@@ -924,7 +928,7 @@ Response `201`:
 
 ### GET /api/v1/projects/prj_d4e5f6/metrics?range=24h
 
-`range`: 24h | 7d | 30d.
+`range`: 24h | 7d | 30d. Real: built from the stored checks. Buckets are hourly (24h), 6-hourly (7d) and daily (30d); a bucket with no checks is left out. Checks are kept for 35 days.
 
 Response `200`:
 
@@ -933,51 +937,30 @@ Response `200`:
     "data": {
         "response_time": {
             "unit": "ms",
-            "points": [
-                {
-                    "t": "2026-11-19T10:30:00Z",
-                    "v": 247.28
-                },
-                {
-                    "t": "2026-11-19T11:30:00Z",
-                    "v": 236.96
-                }
-            ]
+            "points": [{ "t": "2026-11-19T10:00:00Z", "v": 247.3 }]
         },
         "uptime": {
             "unit": "percent",
-            "points": [
-                {
-                    "t": "2026-11-19T10:30:00Z",
-                    "v": 99.98
-                },
-                {
-                    "t": "2026-11-19T11:30:00Z",
-                    "v": 99.91
-                }
-            ]
+            "points": [{ "t": "2026-11-19T10:00:00Z", "v": 100 }]
         },
         "error_rate": {
             "unit": "percent",
-            "points": [
-                {
-                    "t": "2026-11-19T10:30:00Z",
-                    "v": 0.78
-                },
-                {
-                    "t": "2026-11-19T11:30:00Z",
-                    "v": 0.73
-                }
-            ]
+            "points": [{ "t": "2026-11-19T10:00:00Z", "v": 0 }]
         }
     },
     "meta": {
-        "range": "24h"
+        "range": "24h",
+        "checks": 12,
+        "uptime": 100,
+        "error_rate": 0,
+        "avg_response_ms": 247
     }
 }
 ```
 
 ### GET /api/v1/runtimes
+
+Your GitHub projects. `version` is the Node version from `package.json` "engines" at the last deploy (`detected: true`), else Vercel's default `22.x` (`detected: false`). Supported: 18, 20, 22, 24.
 
 Response `200`:
 
@@ -985,25 +968,13 @@ Response `200`:
 {
     "data": [
         {
-            "project": {
-                "id": "prj_a1b2c3",
-                "name": "venn-landing"
-            },
-            "runtime": "node",
-            "version": "22.x",
-            "framework": "vite"
-        },
-        {
-            "project": {
-                "id": "prj_d4e5f6",
-                "name": "kasir-app"
-            },
+            "project": { "id": "prj_a1b2c3", "name": "venn-landing" },
             "runtime": "node",
             "version": "20.x",
-            "framework": "react"
+            "detected": true
         }
     ],
-    "meta": {}
+    "meta": { "default": { "runtime": "node", "version": "22.x" } }
 }
 ```
 
@@ -1494,3 +1465,16 @@ These no longer use `Mock.php`:
 | DELETE    | `/api/v1/settings/account`      | `{confirm: "<your email>"}`. Deletes user, workspaces, projects. 204, session ends.                                                                                                                                       |
 | GET / PUT | `/api/v1/notification-settings` | `{in_app: bool, email: bool}`, stored per user.                                                                                                                                                                           |
 | POST      | `/api/v1/reports`               | Public, 5 per minute. `{url, reason: phishing\|malware\|spam\|attack\|illegal\|other, details?, email?}`. Emailed to `MAIL_REPORTS_TO` (default: `MAIL_FROM_ADDRESS`). 201 `{id, status: "received"}`, 503 if mail fails. |
+
+## Added after phase 4
+
+| Method | Path                              | Notes                                                                                                                                                       |
+| ------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DELETE | `/api/v1/workspaces/{id}`         | Team workspaces only. `{confirm: "<workspace name>"}`. Removes its projects and their Vercel projects. 204; 409 for the personal workspace; 422 wrong name. |
+| GET    | `/api/v1/workspaces/{id}/export`  | Download `venn-<slug>.json`: projects, deployments, incidents, last 2000 checks per project. 5 per minute.                                                  |
+| PUT    | `/api/v1/me/workspace`            | `{workspace: "wsp_..."}`. Sets the workspace `/me` and the dashboard show. 404 for workspaces you do not own.                                               |
+| POST   | `/api/v1/deployments/{id}/cancel` | Queued: the record is deleted. Building: the Vercel build is stopped and the deploy is kept as `failed` ("Cancelled by you."). 204; 409 otherwise.          |
+| POST   | `/api/v1/reports`                 | Now stored in `reports` and linked to a project when the address matches one of its deployments.                                                            |
+
+Deleting a project or account also deletes the Venn-created Vercel projects (best effort; a Vercel error never blocks the delete).
+Throttles: deploy, rollback and on-demand check are 10 per minute; delete account and update account are 5 per minute.
