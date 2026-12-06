@@ -1,14 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/venn/icon';
 import {
     DEFAULT_DOC,
-    docGroups,
     docOrder,
+    docTracks,
     findDoc,
     type DocBlock,
     type DocLine,
     type DocSection,
+    type DocTrack,
 } from '@/data/docs';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { cn } from '@/lib/utils';
@@ -17,21 +18,26 @@ const docHref = (slug: string) => `/docs/${slug}`;
 
 export default function Docs({ slug = DEFAULT_DOC }: { slug?: string }) {
     const page = findDoc(slug) ?? findDoc(DEFAULT_DOC)!;
-    const index = docOrder.findIndex((p) => p.slug === page.slug);
-    const prev = index > 0 ? docOrder[index - 1] : null;
-    const next = index < docOrder.length - 1 ? docOrder[index + 1] : null;
+    const order = docOrder.filter((p) => p.track === page.track);
+    const index = order.findIndex((p) => p.slug === page.slug);
+    const prev = index > 0 ? order[index - 1] : null;
+    const next = index < order.length - 1 ? order[index + 1] : null;
     const sections = page.sections ?? [];
     const activeId = useScrollSpy(sections.map((s) => s.id));
 
     return (
         <>
-            <Head title={`${page.title} · Docs`} />
+            <Head
+                title={`${page.title} (${docTracks[page.track].label}) · Docs`}
+            />
             <div className="mx-auto w-full max-w-site px-4 pt-8 pb-20 md:px-6 lg:pt-16 xl:px-0">
                 <div className="lg:grid lg:grid-cols-[272px_1fr_152px] lg:gap-0">
-                    <Sidebar current={page.slug} />
+                    <Sidebar current={page.slug} track={page.track} />
 
                     <article className="min-w-0 lg:border-l lg:border-line lg:pr-12 lg:pl-12">
                         <p className="text-small text-text-muted">
+                            {docTracks[page.track].label}
+                            <span className="mx-2">/</span>
                             {page.group}
                             <span className="mx-2">/</span>
                             {page.title}
@@ -150,7 +156,7 @@ export default function Docs({ slug = DEFAULT_DOC }: { slug?: string }) {
 
 /* ---------- Sidebar + search ---------- */
 
-function Sidebar({ current }: { current: string }) {
+function Sidebar({ current, track }: { current: string; track: DocTrack }) {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -172,7 +178,7 @@ function Sidebar({ current }: { current: string }) {
     const q = query.trim().toLowerCase();
     const groups = useMemo(
         () =>
-            docGroups
+            docTracks[track].groups
                 .map((g) => ({
                     ...g,
                     pages: g.pages.filter((p) =>
@@ -180,13 +186,48 @@ function Sidebar({ current }: { current: string }) {
                     ),
                 }))
                 .filter((g) => g.pages.length > 0),
-        [q],
+        [q, track],
     );
     const currentTitle = docOrder.find((p) => p.slug === current)?.title;
 
     return (
         <div className="mb-8 lg:mb-0 lg:pr-10">
             <div className="lg:sticky lg:top-24">
+                <div
+                    role="tablist"
+                    aria-label="Docs"
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            const to: DocTrack =
+                                track === 'app' ? 'web' : 'app';
+                            router.visit(docHref(docTracks[to].home));
+                        }
+                    }}
+                    className="mb-4 grid grid-cols-2 gap-1 rounded-field bg-surface-muted p-1"
+                >
+                    {(Object.keys(docTracks) as DocTrack[]).map((t) => (
+                        <Link
+                            key={t}
+                            href={docHref(docTracks[t].home)}
+                            role="tab"
+                            aria-selected={track === t}
+                            tabIndex={track === t ? 0 : -1}
+                            preserveScroll={false}
+                            className={cn(
+                                'flex h-9 items-center justify-center rounded-control text-body font-semibold transition-all',
+                                track === t
+                                    ? 'bg-surface text-text-strong shadow-card'
+                                    : 'text-text-muted hover:text-text-strong',
+                            )}
+                        >
+                            {docTracks[t].label}
+                        </Link>
+                    ))}
+                </div>
+                <p className="mb-4 text-small text-text-muted">
+                    {docTracks[track].blurb}
+                </p>
                 <label className="relative block">
                     <span className="sr-only">Search docs</span>
                     <Icon
