@@ -273,3 +273,26 @@ it('renames an old random-named Vercel project to the readable name', function (
     Http::assertSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), '/v9/projects/prj_vercel1') && ($r['name'] ?? null) === $preferred);
     Http::assertSent(fn ($r) => str_contains($r->url(), 'v13/deployments') && $r['name'] === $preferred);
 });
+
+it('removes the Vercel project when a Venn project is deleted', function () {
+    Http::fake(['api.vercel.com/*' => Http::response('', 204)]);
+    $user = User::factory()->create();
+    $workspace = Workspace::factory()->for($user, 'owner')->create();
+    $project = Project::factory()->github()->for($workspace)->create(['vercel_project_id' => 'prj_vercel1']);
+
+    $this->actingAs($user)->deleteJson("/api/v1/projects/{$project->public_id}", ['confirm' => $project->name])->assertNoContent();
+
+    expect(Project::count())->toBe(0);
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_contains($r->url(), '/v9/projects/prj_vercel1'));
+});
+
+it('still deletes the Venn project when Vercel fails', function () {
+    Http::fake(['api.vercel.com/*' => Http::response('boom', 500)]);
+    $user = User::factory()->create();
+    $workspace = Workspace::factory()->for($user, 'owner')->create();
+    $project = Project::factory()->github()->for($workspace)->create(['vercel_project_id' => 'prj_vercel2']);
+
+    $this->actingAs($user)->deleteJson("/api/v1/projects/{$project->public_id}", ['confirm' => $project->name])->assertNoContent();
+
+    expect(Project::count())->toBe(0);
+});

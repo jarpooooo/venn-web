@@ -167,6 +167,14 @@ class Vercel
         $this->http()->post('/v10/projects/'.$projectName.'/domains', ['name' => $projectName.'.vercel.app']);
     }
 
+    /** Remove a project Venn created (its address stops working). A missing project counts as done. */
+    public function deleteProject(string $projectId): bool
+    {
+        $r = $this->http()->delete('/v9/projects/'.$projectId);
+
+        return $r->successful() || $r->status() === 404;
+    }
+
     /** Venn's own checks must reach the live address, so turn off login protection. Best effort. */
     public function openAccess(string $projectName): void
     {
