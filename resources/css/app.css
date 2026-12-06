@@ -307,4 +307,19 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Phones: every control is at least 40px tall (inline text links are exempt,
+       min-height does not apply to inline boxes). */
+    @media (max-width: 767px) {
+        :is(
+            button,
+            a,
+            select,
+            [role='button'],
+            [role='tab'],
+            input:not([type='checkbox'], [type='radio'], [type='hidden'])
+        ) {
+            min-height: 40px;
+        }
+    }
 }

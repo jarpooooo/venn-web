@@ -42,7 +42,7 @@ export const docGroups: {
     {
         title: 'Deploy',
         pages: [
-            { slug: 'sign-in', title: 'Sign in to Venn Cloud' },
+            { slug: 'sign-in', title: 'Sign in to Venn' },
             { slug: 'deploy-from-the-app', title: 'Deploy from the app' },
             { slug: 'deploy-from-git', title: 'Deploy from Git' },
             { slug: 'environment-variables', title: 'Environment variables' },
@@ -55,7 +55,6 @@ export const docGroups: {
             { slug: 'logs', title: 'Logs' },
             { slug: 'alerts', title: 'Alerts' },
             { slug: 'incidents', title: 'Incidents' },
-            { slug: 'mobile-app', title: 'Mobile app' },
         ],
     },
 ];
@@ -83,11 +82,11 @@ const firstProject: DocPage = {
                     lines: [
                         {
                             kind: 'cmd',
-                            text: 'venn init shop-api --stack laravel',
+                            text: 'venn init shop-web --stack nextjs',
                         },
-                        { kind: 'ok', text: 'PHP 8.3 found' },
-                        { kind: 'ok', text: 'Composer 2.7 found' },
-                        { kind: 'ok', text: 'Created shop-api/' },
+                        { kind: 'ok', text: 'Node.js 22 found' },
+                        { kind: 'ok', text: 'npm 10 found' },
+                        { kind: 'ok', text: 'Created shop-web/' },
                     ],
                 },
             ],
@@ -105,15 +104,15 @@ const firstProject: DocPage = {
                     type: 'code',
                     title: 'Terminal',
                     lines: [
-                        { kind: 'cmd', text: 'cd shop-api' },
+                        { kind: 'cmd', text: 'cd shop-web' },
                         { kind: 'cmd', text: 'venn dev' },
-                        { kind: 'out', text: 'Local  http://localhost:8000' },
+                        { kind: 'out', text: 'Local  http://localhost:3000' },
                     ],
                 },
                 {
                     type: 'note',
                     title: 'Note',
-                    text: 'Venn reads your .env file on start. Keep secrets there and add them to Venn Cloud before you deploy, or the build will stop with a missing variable.',
+                    text: 'Venn reads your .env file on start. Keep secrets there and add them to the project in the dashboard before you deploy, or the build will stop with a missing variable.',
                 },
             ],
         },

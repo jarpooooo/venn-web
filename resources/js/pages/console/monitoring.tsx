@@ -70,22 +70,22 @@ export default function Monitoring({
                 </div>
             ) : (
                 <div className="mt-3 overflow-x-auto rounded-card border border-line bg-surface">
-                    <table className="w-full min-w-[900px] text-left">
+                    <table className="w-full text-left md:min-w-[900px]">
                         <thead className="bg-surface-subtle text-caption text-text-muted">
                             <tr>
-                                <th className="w-[230px] px-[19px] py-3 font-medium">
+                                <th className="px-[19px] py-3 font-medium md:w-[230px]">
                                     Project
                                 </th>
-                                <th className="py-3 font-medium">
+                                <th className="hidden py-3 font-medium md:table-cell">
                                     Last 30 days
                                 </th>
-                                <th className="w-[130px] py-3 font-medium">
+                                <th className="py-3 font-medium md:w-[130px]">
                                     Uptime
                                 </th>
-                                <th className="w-[110px] py-3 font-medium">
+                                <th className="hidden w-[110px] py-3 font-medium md:table-cell">
                                     Avg response
                                 </th>
-                                <th className="w-[160px] py-3 font-medium">
+                                <th className="py-3 pr-4 font-medium md:w-[160px] md:pr-0">
                                     Status
                                 </th>
                             </tr>
@@ -108,7 +108,7 @@ export default function Monitoring({
                                                 'Not deployed yet'}
                                         </span>
                                     </td>
-                                    <td className="pr-6">
+                                    <td className="hidden pr-6 md:table-cell">
                                         <div className="flex h-6 items-end gap-[3px]">
                                             {r.days.map((d, i) => (
                                                 <span
@@ -134,7 +134,7 @@ export default function Monitoring({
                                             `${r.uptime}%`
                                         )}
                                     </td>
-                                    <td className="text-body text-text-body">
+                                    <td className="hidden text-body text-text-body md:table-cell">
                                         {r.avg_ms === null
                                             ? '—'
                                             : `${r.avg_ms} ms`}
@@ -151,7 +151,7 @@ export default function Monitoring({
                 </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-caption text-text-muted">
+            <div className="mt-4 hidden flex-wrap items-center justify-between gap-3 text-caption text-text-muted md:flex">
                 <ul className="flex flex-wrap items-end gap-x-5 gap-y-2">
                     {(Object.keys(dayLabel) as DayState[]).map((d) => (
                         <li key={d} className="flex items-end gap-1.5">

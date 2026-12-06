@@ -29,7 +29,7 @@ export function Banner({
                 size={16}
                 className="mt-0.5 shrink-0 self-start"
             />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-[220px]">
                 <p className="text-body font-semibold">{title}</p>
                 {children && (
                     <p className="mt-0.5 text-small text-text-muted">

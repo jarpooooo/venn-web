@@ -73,7 +73,7 @@ export default function SignUp() {
     return (
         <VennAuthLayout
             title="Create your Venn account"
-            description="One account for the web, desktop and mobile app."
+            description="One account for the web dashboard and the desktop app."
         >
             <Head title="Sign up" />
 

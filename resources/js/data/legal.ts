@@ -1,6 +1,6 @@
 /**
  * W21 Privacy, W22 Terms. Text from Figma, adjusted to product rules:
- * alerts are in-app + email only (no mobile push), hosting runs on Vercel.
+ * alerts are in-app + email only (nothing else), hosting runs on Vercel.
  */
 export type LegalSection = { id: string; title: string; body: string[] };
 export type LegalPage = {

@@ -17,17 +17,17 @@ export const releases: Release[] = [
         date: '14 Nov 2026',
         title: 'Venn 1.0 is here',
         summary:
-            'The first stable release. One app to set up, run and ship projects in any stack, plus Venn Cloud for deploys and a mobile app for monitoring.',
+            'The first stable release. One app to set up and run JavaScript and static projects, plus a web dashboard to deploy them to Vercel and watch them.',
         image: '/img/changelog/v100',
         changes: [
             { tag: 'New', text: 'Desktop app for macOS, Windows and Linux' },
             {
                 tag: 'New',
-                text: 'Deploy to Venn Cloud from the app or with a push to GitHub',
+                text: 'Deploy a public GitHub repo with one click, to a *.vercel.app address',
             },
             {
                 tag: 'New',
-                text: 'Mobile app for alerts, deployments and rollback',
+                text: 'Alerts in the dashboard and by email',
             },
         ],
     },
@@ -62,7 +62,7 @@ export const releases: Release[] = [
         changes: [
             {
                 tag: 'Improved',
-                text: 'Node.js and Python versions show which projects use them',
+                text: 'Node.js versions show which projects use them',
             },
             {
                 tag: 'Improved',
@@ -70,7 +70,7 @@ export const releases: Release[] = [
             },
             {
                 tag: 'Fixed',
-                text: 'PHP 8.3 not detected when installed with Homebrew',
+                text: 'Node.js 22 not detected when installed with Homebrew',
             },
             {
                 tag: 'Fixed',
@@ -125,7 +125,7 @@ export const olderReleases: Release[] = [
         date: '1 Sep 2026',
         title: 'Public beta',
         summary:
-            'The first public build of the desktop app, with Python, PHP and Node.js support.',
+            'The first public build of the desktop app, with Node.js and static site support.',
         changes: [
             { tag: 'New', text: 'Create a project from a stack in one step' },
             { tag: 'New', text: 'Logs for each running project' },

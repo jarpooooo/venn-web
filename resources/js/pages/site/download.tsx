@@ -31,7 +31,6 @@ export default function Download() {
             <div className="overflow-x-clip">
                 <Hero />
                 <AllPlatforms />
-                <MobileBand />
                 <Requirements />
             </div>
         </>
@@ -189,79 +188,6 @@ function AllPlatforms() {
                         </div>
                     </div>
                 ))}
-            </div>
-        </section>
-    );
-}
-
-/* ---------- Mobile ---------- */
-
-function MobileBand() {
-    return (
-        <section
-            id="mobile"
-            className="relative overflow-hidden bg-surface-subtle lg:h-[560px]"
-        >
-            <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[1440px] -translate-x-1/2 lg:block"
-            >
-                <Mark className="top-[140px] left-[1110px] h-[340px] w-auto" />
-                <ThemedImage
-                    base="/img/download/phone"
-                    alt=""
-                    width={350}
-                    height={536}
-                    className="absolute top-[25px] left-[940px] max-w-none"
-                />
-            </div>
-
-            <div
-                className={cn(
-                    container,
-                    'relative flex flex-col gap-10 py-16 lg:block lg:h-full lg:py-0 lg:pt-[144px]',
-                )}
-            >
-                <div className="max-w-[520px]">
-                    <h2 className={cn(h2, 'text-text-strong')}>
-                        Keep an eye on things from your phone
-                    </h2>
-                    <p className="mt-6 max-w-[500px] text-[17px] leading-[26px] text-text-muted">
-                        Alerts, deployments and rollback for iPhone and Android.
-                        Sign in by scanning a code in the desktop app.
-                    </p>
-                    <div className="mt-10 flex flex-wrap gap-3">
-                        {['App Store', 'Google Play'].map((store) => (
-                            <a
-                                key={store}
-                                href="#"
-                                className="inline-flex h-12 items-center gap-2.5 rounded-card border border-line-strong bg-surface px-5 text-nav font-semibold text-text-strong hover:bg-surface-muted"
-                            >
-                                <Icon name="phone" size={17} />
-                                {store}
-                            </a>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="hidden w-[180px] shrink-0 flex-col items-center rounded-[16px] border border-line bg-surface px-7 pt-6 pb-5 sm:flex lg:absolute lg:top-[150px] lg:left-[640px]">
-                    <span className="flex size-[120px] items-center justify-center rounded-field bg-surface-muted text-text-strong">
-                        <Icon name="qr" size={48} />
-                    </span>
-                    <p className="mt-5 text-small font-medium text-text-muted">
-                        Scan to get the app
-                    </p>
-                </div>
-
-                <div className="lg:hidden">
-                    <ThemedImage
-                        base="/img/download/phone"
-                        alt="Venn mobile app showing projects"
-                        width={350}
-                        height={536}
-                        className="mx-auto h-auto w-full max-w-[350px]"
-                    />
-                </div>
             </div>
         </section>
     );

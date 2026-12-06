@@ -130,7 +130,7 @@ function SiteFooter() {
                     <div>
                         <VennLogo height={28} />
                         <p className="mt-[18px] text-body leading-[22px] text-text-body">
-                            Set up, run and ship any stack from one app.
+                            Set up, run and ship JavaScript and static sites.
                         </p>
                         <div className="mt-4 flex flex-wrap items-center gap-4">
                             <Link

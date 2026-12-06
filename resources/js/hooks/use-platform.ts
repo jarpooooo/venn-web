@@ -4,7 +4,7 @@ export type DesktopOS = 'macos' | 'windows' | 'linux';
 
 type NavigatorUAData = { platform?: string };
 
-/** Tebak OS pengunjung dari browser. Kalau tidak jelas (mobile, dll) pakai fallback. */
+/** Tebak OS pengunjung dari browser. Kalau tidak jelas (HP, dll) pakai fallback. */
 export function detectOS(fallback: DesktopOS = 'macos'): DesktopOS {
     if (typeof navigator === 'undefined') {
         return fallback;

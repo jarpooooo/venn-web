@@ -17,17 +17,22 @@ export function Switch({
             aria-checked={checked}
             aria-label={label}
             onClick={() => onChange(!checked)}
-            className={cn(
-                'relative h-5 w-9 shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                checked ? 'bg-brand' : 'bg-line-strong',
-            )}
+            // Phones: 40px tall hit area around the 20px track.
+            className="group inline-flex h-5 w-9 shrink-0 items-center rounded-full focus-visible:outline-none max-md:h-10"
         >
             <span
                 className={cn(
-                    'absolute top-[3px] size-[14px] rounded-full bg-surface shadow-sm transition-[left]',
-                    checked ? 'left-[19px]' : 'left-[3px]',
+                    'relative h-5 w-9 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring',
+                    checked ? 'bg-brand' : 'bg-line-strong',
                 )}
-            />
+            >
+                <span
+                    className={cn(
+                        'absolute top-[3px] size-[14px] rounded-full bg-surface shadow-sm transition-[left]',
+                        checked ? 'left-[19px]' : 'left-[3px]',
+                    )}
+                />
+            </span>
         </button>
     );
 }

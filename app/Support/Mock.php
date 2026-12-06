@@ -45,7 +45,7 @@ class Mock
     public static function repos(): array
     {
         $rows = [
-            ['kas-warung', 'Python', 60 * 48, false],
+            ['kas-warung', 'Ruby', 60 * 48, false],
             ['portfolio-2026', 'Next.js', 60 * 24 * 5, true],
             ['laporan-pkl', 'Static HTML', 60 * 24 * 21, true],
             ['catatan-harian', 'Node.js', 5, true],
@@ -70,7 +70,7 @@ class Mock
     public static function branches(string $owner, string $repo): array
     {
         return [
-            ['name' => 'main', 'default' => true, 'last_commit' => ['sha' => '8f3c2a1', 'message' => 'Fix navbar on mobile', 'committed_at' => self::ago(60 * 3)]],
+            ['name' => 'main', 'default' => true, 'last_commit' => ['sha' => '8f3c2a1', 'message' => 'Fix navbar on small screens', 'committed_at' => self::ago(60 * 3)]],
             ['name' => 'dev', 'default' => false, 'last_commit' => ['sha' => 'b71e9d0', 'message' => 'Add pricing section', 'committed_at' => self::ago(60 * 5)]],
         ];
     }

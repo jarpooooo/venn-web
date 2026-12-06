@@ -652,7 +652,7 @@ Response `200`:
             "default": true,
             "last_commit": {
                 "sha": "8f3c2a1",
-                "message": "Fix navbar on mobile",
+                "message": "Fix navbar on small screens",
                 "committed_at": "2026-11-20T06:30:00Z"
             }
         },
@@ -747,7 +747,7 @@ Response `200`:
             "branch": "main",
             "commit": {
                 "sha": "8f3c2a1",
-                "message": "Fix navbar on mobile",
+                "message": "Fix navbar on small screens",
                 "author": "rakapratama"
             },
             "status": "ready",

@@ -67,11 +67,11 @@ export const facts: {
 export const faqs = [
     {
         q: 'Do I need an account to use Venn?',
-        a: 'No. Local projects work without an account. You only sign in to deploy to Venn Cloud or use the mobile app.',
+        a: 'No. Local projects work without an account. You only sign in to deploy and monitor from the web dashboard.',
     },
     {
         q: 'Which stacks are supported?',
-        a: '41 languages, frameworks and libraries, including Python, PHP, Node.js, Go, Laravel, Django and Next.js. The full list is on the home page.',
+        a: 'JavaScript and static projects: Node.js 22 with Next.js, React, Vue, Svelte, Astro and more, or plain HTML. The full list is on the home page.',
     },
     {
         q: 'Can I move an existing project into Venn?',

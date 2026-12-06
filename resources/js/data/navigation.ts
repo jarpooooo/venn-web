@@ -23,7 +23,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
         links: [
             { label: 'Download', href: '/download' },
             { label: 'Changelog', href: '/changelog' },
-            { label: 'Mobile app', href: '/download#mobile' },
             { label: 'Supported stacks', href: '/#stacks' },
         ],
     },

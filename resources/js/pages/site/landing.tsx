@@ -91,15 +91,14 @@ function Hero() {
             >
                 <div className="max-w-[600px]">
                     <h1 className="font-display text-[40px] leading-[44px] font-bold tracking-[-1px] text-text-strong md:text-display">
-                        Python, PHP, Node or Go. Venn installs it, runs it,
-                        ships it.
+                        Node.js or plain HTML. Venn installs it, runs it, ships
+                        it.
                     </h1>
                     <p className="mt-8 max-w-[540px] text-lead text-text-muted">
-                        Pick a language and a framework. Venn chooses runtime
-                        versions that work together, runs the app at a local
-                        .test address and deploys it to Venn Cloud. When
-                        something breaks, the alert points to the deploy that
-                        did it.
+                        Pick a JavaScript framework or a static site. Venn sets
+                        up Node.js 22, runs the app at a local .test address and
+                        deploys it to Vercel. When something breaks, the alert
+                        points to the deploy that did it.
                     </p>
 
                     <div className="mt-8 flex flex-wrap items-center gap-6">
@@ -184,7 +183,7 @@ function DesktopApp() {
                                     {p.name}
                                 </span>
                                 {p.id === os && (
-                                    <span className="text-caption font-semibold text-success">
+                                    <span className="text-caption font-semibold whitespace-nowrap text-success">
                                         Your system
                                     </span>
                                 )}
@@ -213,20 +212,13 @@ function DesktopApp() {
             </div>
 
             <p className="mt-6 flex flex-wrap items-center gap-2.5 text-nav text-text-muted">
-                Also on
-                <a
-                    href="#"
+                Deploys and alerts live in the
+                <Link
+                    href="/login"
                     className="font-semibold text-success hover:underline"
                 >
-                    App Store
-                </a>
-                <span aria-hidden>·</span>
-                <a
-                    href="#"
-                    className="font-semibold text-success hover:underline"
-                >
-                    Google Play
-                </a>
+                    web dashboard
+                </Link>
             </p>
         </section>
     );
@@ -581,10 +573,10 @@ function ShipTimeline() {
             className={cn(container, 'pt-16 pb-16 lg:pt-[126px] lg:pb-[100px]')}
         >
             <h2 className={cn(h2, 'max-w-[760px] text-text-strong')}>
-                Build on desktop, ship from the web, watch from your phone.
+                Build on desktop, ship and watch from the web.
             </h2>
 
-            <ol className="relative mt-10 grid gap-10 md:grid-cols-3 md:gap-6 lg:mt-[42px]">
+            <ol className="relative mt-10 grid gap-10 md:grid-cols-2 md:gap-6 lg:mt-[42px]">
                 <span
                     aria-hidden
                     className="absolute top-[332px] right-0 left-0 hidden h-px bg-line md:block"
