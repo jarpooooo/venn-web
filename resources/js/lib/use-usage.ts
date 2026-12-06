@@ -20,6 +20,7 @@ export function useConsole() {
 
     return {
         projects: console?.projects ?? [],
+        workspaces: console?.workspaces ?? [],
         openIncidents: console?.openIncidents ?? 0,
     };
 }

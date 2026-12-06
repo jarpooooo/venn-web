@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/venn/icon';
 import { ThemeToggle } from '@/components/venn/theme-toggle';
@@ -23,6 +23,7 @@ import {
     type AppNavItem,
 } from '@/data/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { api } from '@/lib/api';
 import { useCurrentUser } from '@/lib/current-user';
 import { useConsole, useUsage } from '@/lib/use-usage';
 import { cn } from '@/lib/utils';
@@ -358,10 +359,37 @@ function NewMenu() {
 
 /** Isi dropdown pilih proyek (dipakai di sidebar dan top bar). */
 function ProjectMenuItems({ current }: { current?: string }) {
-    const { projects } = useConsole();
+    const { projects, workspaces } = useConsole();
+    const { workspace } = useCurrentUser();
+
+    const switchTo = (id: string) =>
+        api('PUT', 'me/workspace', { workspace: id })
+            .then(() => router.visit('/projects'))
+            .catch(() => undefined);
 
     return (
         <DropdownMenuContent align="start" className="w-60">
+            {workspaces.length > 1 && (
+                <>
+                    {workspaces.map((w) => (
+                        <DropdownMenuItem
+                            key={w.id}
+                            onSelect={() => void switchTo(w.id)}
+                        >
+                            <span className="flex-1 truncate">
+                                {w.name}
+                                <span className="ml-1.5 text-2xs text-text-muted">
+                                    {w.type}
+                                </span>
+                            </span>
+                            {w.id === workspace?.id && (
+                                <Icon name="check" size={14} />
+                            )}
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                </>
+            )}
             <DropdownMenuItem asChild>
                 <Link href="/projects">
                     <Icon name="grid" size={16} />

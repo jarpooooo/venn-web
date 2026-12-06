@@ -94,6 +94,9 @@ class HandleInertiaRequests extends Middleware
             'projects' => Project::ownedBy($user)->orderBy('name')->get(['public_id', 'name'])
                 ->map(fn (Project $p) => ['id' => $p->public_id, 'name' => $p->name, 'initials' => ProjectResource::initials($p->name)])
                 ->all(),
+            'workspaces' => $user->workspaces()->oldest('id')->get()
+                ->map(fn ($w) => ['id' => $w->public_id, 'name' => $w->name, 'slug' => $w->slug, 'type' => $w->type])
+                ->all(),
             'openIncidents' => Incident::ownedBy($user)->where('status', '!=', 'resolved')->count(),
         ];
     }

@@ -31,3 +31,14 @@ it('stores a report and links it to the project by address', function () {
 
     expect(Report::sole())->project_id->toBe($project->id)->reason->toBe('phishing');
 });
+
+it('shares the user\'s workspaces for the sidebar switcher', function () {
+    $user = User::factory()->create();
+    Workspace::factory()->for($user, 'owner')->create(['type' => 'personal']);
+    $team = Workspace::factory()->for($user, 'owner')->create(['type' => 'team', 'name' => 'Acme']);
+    $user->update(['current_workspace_id' => $team->id]);
+
+    $this->actingAs($user)->get('/projects')->assertInertia(fn ($page) => $page
+        ->has('console.workspaces', 2)
+        ->where('auth.workspace.id', $team->public_id));
+});

@@ -85,6 +85,7 @@ export type Usage = {
 export type ConsoleShared = {
     usage: Usage;
     projects: { id: string; name: string; initials: string }[];
+    workspaces: { id: string; name: string; slug: string; type: string }[];
     openIncidents: number;
 } | null;
 
