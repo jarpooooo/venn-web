@@ -127,7 +127,7 @@ export default function ProjectLogs({
                         {shown.length === 0 ? (
                             <p className="p-6 text-center font-sans text-text-muted">
                                 {logs.length === 0
-                                    ? 'This deploy has no log lines yet. Deploys to Vercel are not switched on, so queued deploys stay empty.'
+                                    ? 'This deploy has no log lines yet. They show up once it starts.'
                                     : 'No log lines match.'}
                             </p>
                         ) : (

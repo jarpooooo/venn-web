@@ -56,7 +56,7 @@ node tests/visual/qa.mjs
 
 ## Batas produk
 
-- Deploy lewat satu akun Vercel milik Venn, alamat default `*.vercel.app`.
+- Deploy lewat satu akun Vercel milik Venn, alamat default `*.vercel.app`. Venn mengunduh repo publik dari GitHub lalu mengunggah file-nya ke Vercel (Vercel tidak bisa mengambil repo orang lain sendiri), dan Vercel yang membangunnya. Staging dan production sama-sama jadi deployment production di project Vercel yang sama.
 - Deploy manual saja. Hanya repo GitHub publik. Hanya project JavaScript/static.
 - Monitoring untuk project Venn dan URL publik apa pun (alamat private/lokal ditolak).
 - Alert: di dalam app dan email. Setelah N cek gagal beruntun (default 3) incident dibuka dan email dikirim sekali; incident selesai sendiri saat cek sukses lagi.
@@ -66,8 +66,7 @@ node tests/visual/qa.mjs
 
 ## Belum dikerjakan
 
-- Deploy ke Vercel sungguhan (sekarang deploy dibuat di database dan berhenti di status antrean).
 - Menyimpan laporan dari halaman Report.
-- Rollback sungguhan, domain custom.
+- Rollback instan Vercel (sekarang rollback membangun ulang commit lama), batalkan deploy yang sedang building, domain custom.
 
 Dokumentasi API: [docs/api.md](docs/api.md).

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Requests\Api\V1\StoreDeploymentRequest;
 use App\Http\Resources\DeploymentResource;
+use App\Jobs\RunDeployment;
 use App\Models\Deployment;
 use App\Models\DeploymentLog;
 use App\Services\WorkspaceLimits;
@@ -11,8 +12,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Real: deployment records. Nothing is sent to Vercel yet, so new deploys
- * stay "queued" until the deploy worker exists. TODO(real): Vercel job.
+ * Real: deployment records. A new deploy is "queued" until the queue worker
+ * runs RunDeployment (GitHub zip -> Vercel files -> PollDeployment).
  */
 class DeploymentController extends ApiController
 {
@@ -57,6 +58,8 @@ class DeploymentController extends ApiController
             'branch' => $request->validated('branch') ?? $model->branch ?? 'main',
         ]);
 
+        RunDeployment::dispatch($deployment->id);
+
         return $this->ok($this->payload($request, $deployment), status: 202);
     }
 
@@ -100,7 +103,7 @@ class DeploymentController extends ApiController
 
     /**
      * Queue a redeploy of an older, finished deployment. Counts as a deploy.
-     * TODO(real): Vercel instant rollback once deploys run for real.
+     * It rebuilds that exact commit; Vercel instant rollback is not used.
      */
     public function rollback(Request $request, string $deployment, WorkspaceLimits $limits): JsonResponse
     {
@@ -121,6 +124,8 @@ class DeploymentController extends ApiController
             'commit_sha' => $target->commit_sha,
             'rolled_back_from_id' => $target->id,
         ]);
+
+        RunDeployment::dispatch($queued->id);
 
         return $this->ok($this->payload($request, $queued), status: 202);
     }

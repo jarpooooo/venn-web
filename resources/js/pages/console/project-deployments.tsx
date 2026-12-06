@@ -87,8 +87,7 @@ export default function ProjectDeployments({
                     {queued.queue_ahead
                         ? `${queued.queue_ahead} ${queued.queue_ahead === 1 ? 'deploy is' : 'deploys are'} ahead of it.`
                         : 'It is next in line.'}{' '}
-                    Deploys to Vercel are not switched on yet, so it stays
-                    queued for now.
+                    It starts as soon as a worker is free.
                 </Banner>
             )}
             {!deployable && (

@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Exceptions\DeployFailed;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Throwable;
+use ZipArchive;
 
 /**
  * Thin GitHub client: OAuth sign-in plus the public-repo reads Venn needs.
@@ -15,6 +18,12 @@ use Throwable;
 class GitHub
 {
     /** Languages Venn can deploy (JS/static only). */
+    public const MAX_ZIP_BYTES = 26_214_400;
+
+    public const MAX_UNPACKED_BYTES = 52_428_800;
+
+    public const MAX_FILES = 1500;
+
     public const SUPPORTED_LANGUAGES = ['JavaScript', 'TypeScript', 'HTML', 'CSS', 'Vue', 'Svelte', 'Astro'];
 
     public function configured(): bool
@@ -136,9 +145,91 @@ class GitHub
             ->sortByDesc('default')->values()->all();
     }
 
+    /**
+     * Download a public repo at a branch or commit, in memory.
+     * Skips .git, node_modules and unsafe paths. Refuses oversized repos.
+     *
+     * @return array{sha: string, files: list<array{path: string, contents: string}>}
+     *
+     * @throws DeployFailed
+     */
+    public function snapshot(string $owner, string $repo, string $ref): array
+    {
+        try {
+            $commit = $this->api()->get('/repos/'.$owner.'/'.$repo.'/commits/'.rawurlencode($ref));
+
+            if (! $commit->ok() || ! $commit->json('sha')) {
+                throw new DeployFailed("We couldn't find that public repository or branch.");
+            }
+
+            $sha = (string) $commit->json('sha');
+            $zip = $this->api()->timeout(60)->get('/repos/'.$owner.'/'.$repo.'/zipball/'.$sha);
+        } catch (ConnectionException) {
+            throw new DeployFailed("GitHub didn't answer. Try again in a moment.");
+        }
+
+        if (! $zip->ok() || strlen($zip->body()) > self::MAX_ZIP_BYTES) {
+            throw new DeployFailed($zip->ok() ? 'That repository is too big to deploy.' : "We couldn't download that repository.");
+        }
+
+        return ['sha' => $sha, 'files' => $this->readZip($zip->body())];
+    }
+
+    /** @return list<array{path: string, contents: string}> */
+    private function readZip(string $bytes): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'venn');
+        file_put_contents($path, $bytes);
+        $zip = new ZipArchive;
+
+        try {
+            if ($zip->open($path) !== true) {
+                throw new DeployFailed("We couldn't read that repository.");
+            }
+
+            $files = [];
+            $total = 0;
+
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                $name = $stat['name'];
+
+                if (str_ends_with($name, '/')) {
+                    continue;
+                }
+
+                // Drop the top folder GitHub adds ("owner-repo-sha/").
+                $relative = substr($name, (int) strpos($name, '/') + 1);
+                $segments = explode('/', $relative);
+
+                if ($relative === '' || in_array('..', $segments, true) || in_array('.git', $segments, true) || in_array('node_modules', $segments, true) || str_starts_with($relative, '/')) {
+                    continue;
+                }
+
+                $total += $stat['size'];
+
+                if (count($files) >= self::MAX_FILES || $total > self::MAX_UNPACKED_BYTES) {
+                    throw new DeployFailed('That repository is too big to deploy.');
+                }
+
+                $files[] = ['path' => $relative, 'contents' => (string) $zip->getFromIndex($i)];
+            }
+        } finally {
+            $zip->close();
+            @unlink($path);
+        }
+
+        if ($files === []) {
+            throw new DeployFailed('That repository has no files to deploy.');
+        }
+
+        return $files;
+    }
+
     private function api(): PendingRequest
     {
         return Http::baseUrl('https://api.github.com')
+            ->when(config('services.github.token'), fn (PendingRequest $r, string $t) => $r->withToken($t))
             ->acceptJson()
             ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28'])
             ->withUserAgent('Venn')

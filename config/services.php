@@ -32,6 +32,13 @@ return [
         'client_id' => env('GITHUB_CLIENT_ID'),
         'client_secret' => env('GITHUB_CLIENT_SECRET'),
         'redirect' => env('GITHUB_REDIRECT_URI'),
+        // Optional: raises the public API limit from 60 to 5000 calls an hour.
+        'token' => env('GITHUB_API_TOKEN'),
+    ],
+
+    'vercel' => [
+        'token' => env('VERCEL_TOKEN'),
+        'team_id' => env('VERCEL_TEAM_ID'),
     ],
 
     'slack' => [
