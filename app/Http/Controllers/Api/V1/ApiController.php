@@ -16,7 +16,7 @@ abstract class ApiController extends Controller
         return response()->json(['data' => $data, 'meta' => (object) $meta], $status);
     }
 
-    /** Paginate a mock array. TODO(real): use Eloquent paginate(). */
+    /** Paginate an already-built array of items. */
     protected function paginated(array $items, int $perPage = 20, array $meta = []): JsonResponse
     {
         $page = max(1, (int) request('page', 1));

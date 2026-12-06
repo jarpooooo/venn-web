@@ -30,6 +30,17 @@
             }
         </style>
 
+        {{-- Share-preview defaults. Pages override these through resources/js/components/venn/seo.tsx (data-inertia keys match head-key). --}}
+        <meta name="description" content="Venn sets up, deploys and monitors JavaScript and static projects from one dashboard." data-inertia="description">
+        <meta property="og:site_name" content="{{ config('app.name', 'Venn') }}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:title" content="{{ config('app.name', 'Venn') }}" data-inertia="og:title">
+        <meta property="og:description" content="Venn sets up, deploys and monitors JavaScript and static projects from one dashboard." data-inertia="og:description">
+        <meta property="og:image" content="{{ url('/img/landing/hero-app-light.webp') }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="canonical" href="{{ url()->current() }}">
+
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">

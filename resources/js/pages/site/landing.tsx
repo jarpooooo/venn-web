@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/venn/icon';
 import { Reveal } from '@/components/venn/reveal';
@@ -42,7 +43,10 @@ function Mark({ className }: { className?: string }) {
 export default function Landing() {
     return (
         <>
-            <Head title="Set up, run and ship any stack" />
+            <Seo
+                title="Set up, run and ship any stack"
+                description="Import a GitHub repo or add a URL. Venn deploys JavaScript and static projects and tells you when one goes down."
+            />
             <div className="overflow-x-clip">
                 <Hero />
                 <Reveal>

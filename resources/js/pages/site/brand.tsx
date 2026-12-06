@@ -1,5 +1,5 @@
-import { Head } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
+import { Seo } from '@/components/venn/seo';
 
 const container = 'mx-auto w-full max-w-site px-4 md:px-6 xl:px-0';
 const LIGHT = '/brand/venn-lockup-light.svg';
@@ -55,7 +55,10 @@ const h2 = 'font-display text-[28px] font-bold text-text-strong md:text-[32px]';
 export default function Brand() {
     return (
         <>
-            <Head title="Brand" />
+            <Seo
+                title="Brand"
+                description="The Venn logo, colors and type, with how to use them."
+            />
             <div className={cn(container, 'pt-12 pb-24 lg:pt-[100px]')}>
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <div className="max-w-[680px]">

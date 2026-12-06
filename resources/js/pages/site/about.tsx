@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { cn } from '@/lib/utils';
 
 const container = 'mx-auto w-full max-w-site px-4 md:px-6 xl:px-0';
@@ -26,7 +27,10 @@ const principles = [
 export default function About() {
     return (
         <>
-            <Head title="About" />
+            <Seo
+                title="About"
+                description="Who builds Venn and why: one place to set up, deploy and watch a JavaScript or static project."
+            />
             <div className={cn(container, 'pt-12 pb-24 lg:pt-[100px]')}>
                 <h1 className="max-w-[760px] font-display text-[40px] leading-tight font-bold tracking-[-1.12px] text-text-strong md:text-display">
                     Made by a developer who got tired of setup

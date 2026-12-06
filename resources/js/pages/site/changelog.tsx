@@ -1,4 +1,5 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/venn/icon';
 import { ThemedImage } from '@/components/venn/themed-image';
@@ -81,7 +82,10 @@ export default function Changelog() {
 
     return (
         <>
-            <Head title="Changelog" />
+            <Seo
+                title="Changelog"
+                description="New features, improvements and fixes in the Venn app and the website."
+            />
             <div className="overflow-x-clip">
                 <Header />
 

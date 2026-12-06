@@ -59,7 +59,6 @@ class ProjectController extends ApiController
             'alert_failed_checks' => 3,
         ]);
 
-        // TODO(real): create the Vercel project for GitHub imports (first deploy stays manual).
         return $this->ok($this->payload($request, $project), status: 201);
     }
 

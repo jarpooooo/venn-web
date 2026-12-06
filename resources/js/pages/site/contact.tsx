@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { useState, type FormEvent } from 'react';
 import {
     Select,
@@ -18,7 +19,10 @@ const field =
 export default function Contact() {
     return (
         <>
-            <Head title="Contact" />
+            <Seo
+                title="Contact"
+                description="Ask a question, report a problem or share feedback with the Venn team."
+            />
             <div className="overflow-x-clip">
                 <section className="relative">
                     <img

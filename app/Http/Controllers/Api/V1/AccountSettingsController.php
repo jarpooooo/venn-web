@@ -70,7 +70,6 @@ class AccountSettingsController extends ApiController
             ...MeController::userPayload($user),
             'password_set' => $user->password !== null,
             'password_changed_at' => $user->updated_at?->toIso8601ZuluString(),
-            // TODO(real): GitHub OAuth is still a placeholder.
             'github' => ['connected' => $user->github_id !== null, 'username' => $user->github_username],
         ];
     }

@@ -11,13 +11,15 @@ export function ThemeToggle({ className }: { className?: string }) {
         <button
             type="button"
             onClick={() => updateAppearance(isDark ? 'light' : 'dark')}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle dark mode"
             className={cn(
                 'inline-flex size-9 items-center justify-center rounded-field text-text-body transition-colors hover:bg-surface-muted hover:text-text-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 className,
             )}
         >
-            <Icon name={isDark ? 'sun' : 'moon'} size={18} />
+            {/* The html.dark class is set before React loads, so CSS picks the icon and server and client markup match. */}
+            <Icon name="moon" size={18} className="dark:hidden" />
+            <Icon name="sun" size={18} className="hidden dark:block" />
         </button>
     );
 }

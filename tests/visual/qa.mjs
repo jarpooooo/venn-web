@@ -491,7 +491,7 @@ try {
                     url: page.url().replace(BASE, ''),
                     issues: [
                         ...issues,
-                        ...errors.map((e) => `console: ${e.slice(0, 200)}`),
+                        ...errors.map((e) => `console: ${e.slice(0, 1800)}`),
                     ],
                 });
                 await page.close();

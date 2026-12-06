@@ -171,7 +171,6 @@ export default function SettingsWorkspace({
                                 </span>
                             </span>
                         </span>
-                        {/* TODO(real): GitHub OAuth is still a placeholder. */}
                         <a
                             href="https://github.com/settings/applications"
                             target="_blank"

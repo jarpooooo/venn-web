@@ -7,7 +7,7 @@ use App\Http\Resources\CheckResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Real: stored checks and an on-demand check. TODO(real): scheduler runs checks on the interval. */
+/** Real: stored checks and an on-demand check. The scheduler runs due checks (RunDueChecks). */
 class CheckController extends ApiController
 {
     public function index(Request $request, string $project): JsonResponse

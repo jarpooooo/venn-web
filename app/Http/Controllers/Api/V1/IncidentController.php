@@ -9,7 +9,7 @@ use App\Models\Incident;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Real: incidents of the user's projects. TODO(real): opened by the monitor after N failed checks. */
+/** Real: incidents of the user's projects. The monitor opens them after N failed checks. */
 class IncidentController extends ApiController
 {
     public function index(Request $request): JsonResponse

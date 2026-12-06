@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { legalPages } from '@/data/legal';
 import { cn } from '@/lib/utils';
 
@@ -10,7 +11,7 @@ export default function Legal({ page }: { page: 'privacy' | 'terms' }) {
 
     return (
         <>
-            <Head title={doc.title} />
+            <Seo title={doc.title} description={`${doc.title} for Venn.`} />
             <div
                 className={cn(
                     container,

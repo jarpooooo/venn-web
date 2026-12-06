@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { CommandBox } from '@/components/venn/command-box';
 import { Icon } from '@/components/venn/icon';
 import { ThemedImage } from '@/components/venn/themed-image';
@@ -27,7 +28,10 @@ function Mark({ className }: { className?: string }) {
 export default function Download() {
     return (
         <>
-            <Head title="Download" />
+            <Seo
+                title="Download"
+                description="Get Venn for your desktop and phone."
+            />
             <div className="overflow-x-clip">
                 <Hero />
                 <AllPlatforms />

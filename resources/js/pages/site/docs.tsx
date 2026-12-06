@@ -1,4 +1,5 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { Seo } from '@/components/venn/seo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/venn/icon';
 import {
@@ -27,8 +28,12 @@ export default function Docs({ slug = DEFAULT_DOC }: { slug?: string }) {
 
     return (
         <>
-            <Head
+            <Seo
                 title={`${page.title} (${docTracks[page.track].label}) · Docs`}
+                description={
+                    page.lead ??
+                    `${page.title} in the Venn ${docTracks[page.track].label} docs.`
+                }
             />
             <div className="mx-auto w-full max-w-site px-4 pt-8 pb-20 md:px-6 lg:pt-16 xl:px-0">
                 <div className="lg:grid lg:grid-cols-[272px_1fr_152px] lg:gap-0">
