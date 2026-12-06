@@ -2,11 +2,10 @@
 
 namespace App\Actions\Monitoring;
 
+use App\Exceptions\UnsafeUrl;
 use App\Models\Check;
 use App\Models\Project;
-use App\Rules\PublicUrl;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
+use App\Support\SafeUrl;
 use Throwable;
 
 /**
@@ -49,17 +48,15 @@ class RunCheck
     /** @return array{0: bool, 1: ?int, 2: ?int, 3: ?string} */
     private function probe(string $url): array
     {
-        // Re-check the address at run time: DNS may have changed since it was saved.
-        if (Validator::make(['url' => $url], ['url' => [new PublicUrl]])->fails()) {
-            return [false, null, null, PublicUrl::MESSAGE];
-        }
-
         $started = hrtime(true);
 
+        // SafeUrl re-checks the address now (DNS may have changed since it was
+        // saved) and pins the request to that IP, so it cannot be rebound.
         try {
-            $response = Http::timeout(10)->connectTimeout(5)->withoutRedirecting()
-                ->withUserAgent('VennMonitor/1.0')->get($url);
-        } catch (Throwable $e) {
+            $response = SafeUrl::get($url, 10);
+        } catch (UnsafeUrl $e) {
+            return [false, null, null, $e->getMessage()];
+        } catch (Throwable) {
             return [false, null, null, 'No response'];
         }
 

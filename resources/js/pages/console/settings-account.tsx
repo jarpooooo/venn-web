@@ -261,7 +261,7 @@ export default function SettingsAccount({
                         }
                     >
                         <Link
-                            href="/settings/security"
+                            href="/settings/password"
                             className={btnSecondary}
                         >
                             Change password

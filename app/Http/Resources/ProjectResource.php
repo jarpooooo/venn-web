@@ -38,7 +38,11 @@ class ProjectResource extends JsonResource
             ],
             'last_check_at' => $this->last_check_at?->toIso8601ZuluString(),
             'deployments_count' => $this->whenCounted('deployments'),
-            'latest_deployment' => $latest ? new DeploymentResource($latest) : null,
+            // Address visitors reach now (newest live deploy), even while a newer one is queued.
+            'live_url' => $this->source === 'url'
+                ? $this->url
+                : ($this->relationLoaded('liveDeployment') ? $this->liveDeployment?->url : $this->liveDeployment()->value('url')),
+            'latest_deployment' => $latest ? (new DeploymentResource($latest))->resolve($request) : null,
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];
     }

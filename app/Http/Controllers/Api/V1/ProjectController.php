@@ -107,7 +107,7 @@ class ProjectController extends ApiController
     public function overview(Request $request, string $project): JsonResponse
     {
         $model = $this->ownedProject($request->user(), $project);
-        $model->load('latestDeployment')->loadCount('deployments');
+        $model->load(['latestDeployment', 'liveDeployment'])->loadCount('deployments');
 
         return $this->ok([
             'project' => (new ProjectResource($model))->resolve($request),
@@ -122,13 +122,13 @@ class ProjectController extends ApiController
     {
         return Project::ownedBy($user)
             ->withCount('deployments')
-            ->with('latestDeployment')
+            ->with(['latestDeployment', 'liveDeployment'])
             ->latest('id');
     }
 
     /** @return array<string, mixed> */
     private function payload(Request $request, Project $project): array
     {
-        return (new ProjectResource($project->loadCount('deployments')->load('latestDeployment')))->resolve($request);
+        return (new ProjectResource($project->loadCount('deployments')->load(['latestDeployment', 'liveDeployment'])))->resolve($request);
     }
 }

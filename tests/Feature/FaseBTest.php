@@ -227,3 +227,25 @@ it('builds the monitoring bars from real checks', function () {
         ->where('rows.0.uptime', 50)
         ->where('rows.0.avg_ms', 200));
 });
+
+it('sends the latest deployment unwrapped, so the overview can read its status', function () {
+    $app = Project::factory()->github()->for($this->workspace)->create();
+    Deployment::factory()->queued()->for($app)->create(['commit_sha' => 'abc1234']);
+
+    $this->actingAs($this->user)->get("/projects/{$app->public_id}")->assertInertia(fn ($page) => $page
+        ->where('project.latest_deployment.status', 'queued')
+        ->where('project.latest_deployment.commit_sha', 'abc1234'));
+
+    $this->actingAs($this->user)->getJson("/api/v1/projects/{$app->public_id}")
+        ->assertJsonPath('data.latest_deployment.status', 'queued');
+});
+
+it('keeps showing the live address while a newer deploy waits in the queue', function () {
+    $app = Project::factory()->github()->for($this->workspace)->create();
+    Deployment::factory()->for($app)->create(['url' => 'https://invoice-desk.vercel.app', 'started_at' => now()->subDay()]);
+    Deployment::factory()->queued()->for($app)->create(['started_at' => now()]);
+
+    $this->actingAs($this->user)->get("/projects/{$app->public_id}")->assertInertia(fn ($page) => $page
+        ->where('project.live_url', 'https://invoice-desk.vercel.app')
+        ->where('project.latest_deployment.status', 'queued'));
+});

@@ -48,6 +48,8 @@ export type ConsoleProject = {
         paused: boolean;
     };
     last_check_at: string | null;
+    /** Address visitors reach now (URL monitor, or newest live deploy). */
+    live_url: string | null;
     deployments_count?: number;
     latest_deployment: ConsoleDeployment | null;
     created_at: string;
@@ -110,12 +112,7 @@ export function ago(iso: string | null | undefined): string {
     return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 
+/** What to show as the project address: live URL, else the repo. */
 export function projectAddress(p: ConsoleProject): string {
-    if (p.source === 'url') {
-        return (p.url ?? '').replace(/^https?:\/\//, '');
-    }
-
-    return (
-        p.latest_deployment?.url?.replace(/^https?:\/\//, '') ?? p.repo ?? ''
-    );
+    return (p.live_url ?? p.repo ?? '').replace(/^https?:\/\//, '');
 }

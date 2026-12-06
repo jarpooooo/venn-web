@@ -163,7 +163,7 @@ class ConsoleController extends Controller
     public function project(Request $request, string $id, string $page = 'overview'): Response
     {
         $user = $request->user();
-        $project = Project::ownedBy($user)->where('public_id', $id)->withCount('deployments')->with('latestDeployment')->firstOrFail();
+        $project = Project::ownedBy($user)->where('public_id', $id)->withCount('deployments')->with(['latestDeployment', 'liveDeployment'])->firstOrFail();
         $resource = (new ProjectResource($project))->resolve($request);
 
         $props = match ($page) {

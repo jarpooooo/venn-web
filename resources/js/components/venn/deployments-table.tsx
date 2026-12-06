@@ -156,7 +156,73 @@ export function DeploymentsTable({
                 {actions && <div className="lg:ml-auto">{actions}</div>}
             </div>
 
-            <div className="mt-5 overflow-x-auto rounded-card border border-line bg-surface">
+            {/* Phones: one card per deploy instead of a wide table. */}
+            <ul className="mt-5 flex flex-col gap-3 md:hidden">
+                {shown.length === 0 && (
+                    <li className="rounded-card border border-line bg-surface p-6 text-center text-small text-text-muted">
+                        {items.length === 0
+                            ? 'No deploys yet.'
+                            : 'No deployments match your filters.'}
+                    </li>
+                )}
+                {shown.map((d) => (
+                    <li
+                        key={d.id}
+                        className="rounded-card border border-line bg-surface p-4"
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="min-w-0">
+                                <span className="flex items-center gap-2">
+                                    <span className="font-mono text-small font-semibold">
+                                        {d.commit_sha ?? d.id}
+                                    </span>
+                                    {current.has(d.id) && (
+                                        <span className="rounded-control bg-surface-muted px-2 py-[3px] text-caption font-semibold text-text-body">
+                                            Current
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="mt-0.5 block truncate text-caption text-text-muted">
+                                    {showProject && d.project
+                                        ? `${d.project.name} · `
+                                        : ''}
+                                    {envLabel(d.environment)} · {d.branch} ·{' '}
+                                    {ago(d.created_at)}
+                                </span>
+                            </span>
+                            <DeployStatus status={d.status} />
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <Link
+                                href={`/projects/${d.project?.id}/logs?deployment=${d.id}`}
+                                className="inline-flex h-8 items-center rounded-control border border-line-strong bg-surface px-3 text-small font-semibold hover:bg-surface-muted"
+                            >
+                                Logs
+                            </Link>
+                            {d.status === 'queued' && (
+                                <button
+                                    type="button"
+                                    onClick={() => void cancel(d)}
+                                    className="inline-flex h-8 items-center rounded-control border border-line-strong bg-surface px-3 text-small font-semibold hover:bg-surface-muted"
+                                >
+                                    Cancel deploy
+                                </button>
+                            )}
+                            {d.status === 'ready' && !current.has(d.id) && (
+                                <button
+                                    type="button"
+                                    onClick={() => setRollback(d)}
+                                    className="inline-flex h-8 items-center rounded-control border border-line-strong bg-surface px-3 text-small font-semibold hover:bg-surface-muted"
+                                >
+                                    Roll back to this
+                                </button>
+                            )}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+
+            <div className="mt-5 hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
                 <table className="w-full min-w-[860px] text-left">
                     <thead className="bg-surface-subtle text-caption text-text-muted">
                         <tr>

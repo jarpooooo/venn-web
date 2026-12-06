@@ -59,6 +59,12 @@ class Project extends Model
         return $this->hasMany(Deployment::class);
     }
 
+    /** The newest deploy that went live: what visitors get now. @return HasOne<Deployment, $this> */
+    public function liveDeployment(): HasOne
+    {
+        return $this->hasOne(Deployment::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('status', 'ready'));
+    }
+
     /** @return HasOne<Deployment, $this> */
     public function latestDeployment(): HasOne
     {

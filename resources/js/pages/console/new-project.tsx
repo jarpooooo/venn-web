@@ -273,7 +273,8 @@ function MonitorUrl({ disabled }: { disabled: boolean }) {
                     </div>
                     <p className="mt-2 text-caption text-text-muted">
                         1-minute checks work for {fast.limit} project at a time.
-                        Venn sends an alert after 3 failed checks in a row.
+                        Scheduled checks and alerts are not running yet; use
+                        Check now on the project page.
                     </p>
                 </fieldset>
 

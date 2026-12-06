@@ -31,7 +31,7 @@ export default function ProjectOverview({
     const [checking, setChecking] = useState(false);
     const d = project.latest_deployment;
     const address = projectAddress(project);
-    const live = project.source === 'url' || d?.status === 'ready';
+    const live = !!project.live_url;
     const canCheck = !project.monitoring.paused && live;
 
     const runCheck = () => {

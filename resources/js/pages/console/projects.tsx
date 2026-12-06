@@ -295,7 +295,7 @@ function projectLine(p: ConsoleProject): string {
     if (p.source === 'url') {
         return p.monitoring.paused
             ? 'Monitoring paused'
-            : `Checks every ${p.monitoring.interval_minutes} min · last ${ago(p.last_check_at)}`;
+            : `Checks every ${p.monitoring.interval_minutes} min · ${p.last_check_at ? `last check ${ago(p.last_check_at)}` : 'no checks yet'}`;
     }
 
     const d = p.latest_deployment;

@@ -63,6 +63,8 @@ Route::middleware('auth')->group(function () {
     // W18 workspace settings, W23 account (real data)
     Route::get('/settings/workspace', [ConsoleSettingsController::class, 'workspace'])->name('console.settings.workspace');
     Route::get('/settings/account', [ConsoleSettingsController::class, 'account'])->name('console.settings.account');
+    // Venn change password (saves through PUT /settings/password from routes/settings.php)
+    Route::inertia('/settings/password', 'console/settings-password')->name('console.settings.password');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
