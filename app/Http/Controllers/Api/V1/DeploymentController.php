@@ -7,9 +7,12 @@ use App\Http\Resources\DeploymentResource;
 use App\Jobs\RunDeployment;
 use App\Models\Deployment;
 use App\Models\DeploymentLog;
+use App\Services\Vercel;
 use App\Services\WorkspaceLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Real: deployment records. A new deploy is "queued" until the queue worker
@@ -87,13 +90,17 @@ class DeploymentController extends ApiController
         return $this->ok($logs->all(), ['deployment_id' => $model->public_id]);
     }
 
-    /** Cancel a deploy that is still waiting in the queue (W13c). */
-    public function cancel(Request $request, string $deployment): JsonResponse
+    /** Cancel a deploy that waits in the queue (W13c) or is building. */
+    public function cancel(Request $request, string $deployment, Vercel $vercel): JsonResponse
     {
         $model = $this->ownedDeployment($request->user(), $deployment);
 
+        if ($model->status === 'building') {
+            return $this->stopBuild($model, $vercel);
+        }
+
         if ($model->status !== 'queued') {
-            return response()->json(['message' => 'Only queued deploys can be cancelled.', 'errors' => (object) []], 409);
+            return response()->json(['message' => 'Only queued or building deploys can be cancelled.', 'errors' => (object) []], 409);
         }
 
         $model->delete();
@@ -128,6 +135,23 @@ class DeploymentController extends ApiController
         RunDeployment::dispatch($queued->id);
 
         return $this->ok($this->payload($request, $queued), status: 202);
+    }
+
+    /** The build is stopped at Vercel and the deploy is kept as failed, so its logs stay. */
+    private function stopBuild(Deployment $deployment, Vercel $vercel): JsonResponse
+    {
+        if ($deployment->vercel_deployment_id) {
+            try {
+                $vercel->cancelDeployment($deployment->vercel_deployment_id);
+            } catch (Throwable $e) {
+                Log::warning('Could not cancel the Vercel build', ['deployment' => $deployment->public_id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        $deployment->logs()->create(['level' => 'warn', 'message' => 'Cancelled by you.', 'logged_at' => now()]);
+        $deployment->update(['status' => 'failed', 'finished_at' => now()]);
+
+        return $this->noContent();
     }
 
     /** @return array<string, mixed> */

@@ -186,20 +186,14 @@ export default function SettingsWorkspace({
                 <Section title="Your data" body="Take a copy with you.">
                     <Row
                         label="Export workspace data"
-                        hint="Projects, deploy history and settings as a .zip file."
+                        hint="Projects, deploy history, incidents and recent checks as a .json file."
                     >
-                        {/* TODO(real): queue an export job and email the link. */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                toast(
-                                    'Export is not ready yet. It ships with the real deploy history.',
-                                )
-                            }
+                        <a
+                            href={`/api/v1/workspaces/${workspace.id}/export`}
                             className={btnSecondary}
                         >
                             Export
-                        </button>
+                        </a>
                     </Row>
                 </Section>
 

@@ -36,6 +36,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('me', MeController::class)->name('me');
         Route::put('me/workspace', [MeController::class, 'switchWorkspace'])->name('me.workspace');
 
+        Route::get('workspaces/{workspace}/export', [WorkspaceController::class, 'export'])->middleware('throttle:5,1')->name('workspaces.export');
         Route::apiResource('workspaces', WorkspaceController::class);
 
         Route::get('projects/{project}/overview', [ProjectController::class, 'overview'])->name('projects.overview');

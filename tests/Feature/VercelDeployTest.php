@@ -307,3 +307,14 @@ it('reads the Node version from package.json engines', function (?string $engine
 
     expect($deployment->project->fresh()->node_version)->toBe($expected);
 })->with([['20.x', '20.x'], ['>=18', '18.x'], ['^22.1.0', '22.x'], ['14', null], [null, null]]);
+
+it('cancels a deploy that is building and keeps its logs', function () {
+    Http::fake(['api.vercel.com/*' => Http::response('', 200)]);
+    $deployment = queuedDeployment(['status' => 'building', 'vercel_deployment_id' => 'dpl_b1']);
+
+    $this->actingAs($deployment->project->workspace->owner)->postJson("/api/v1/deployments/{$deployment->public_id}/cancel")->assertNoContent();
+
+    expect($deployment->fresh()->status)->toBe('failed')
+        ->and($deployment->logs()->value('message'))->toBe('Cancelled by you.');
+    Http::assertSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), '/v12/deployments/dpl_b1/cancel'));
+});

@@ -167,6 +167,12 @@ class Vercel
         $this->http()->post('/v10/projects/'.$projectName.'/domains', ['name' => $projectName.'.vercel.app']);
     }
 
+    /** Stop a build that has not finished. Vercel answers 400 when it already ended; that is fine. */
+    public function cancelDeployment(string $deploymentId): void
+    {
+        $this->http()->patch('/v12/deployments/'.$deploymentId.'/cancel');
+    }
+
     /** Remove a project Venn created (its address stops working). A missing project counts as done. */
     public function deleteProject(string $projectId): bool
     {

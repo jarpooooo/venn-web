@@ -73,3 +73,17 @@ it('throttles on-demand checks', function () {
 
     $this->actingAs($user)->postJson("/api/v1/projects/{$project->public_id}/checks/run")->assertStatus(429);
 });
+
+it('exports a workspace as a JSON file, only to its owner', function () {
+    [$user, $workspace] = ownerWithProject();
+    [, $other] = ownerWithProject();
+
+    $response = $this->actingAs($user)->get("/api/v1/workspaces/{$workspace->public_id}/export")->assertOk()
+        ->assertDownload("venn-{$workspace->slug}.json");
+
+    $json = json_decode($response->streamedContent(), true);
+    expect($json['workspace']['id'])->toBe($workspace->public_id)->and($json['projects'])->toHaveCount(1)
+        ->and(json_encode($json))->not->toContain('prj_gone1');
+
+    $this->actingAs($user)->get("/api/v1/workspaces/{$other->public_id}/export")->assertNotFound();
+});

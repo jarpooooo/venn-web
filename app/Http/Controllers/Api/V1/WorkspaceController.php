@@ -5,9 +5,15 @@ namespace App\Http\Controllers\Api\V1;
 use App\Actions\Deploy\RemoveVercelProjects;
 use App\Http\Requests\Api\V1\StoreWorkspaceRequest;
 use App\Http\Requests\Api\V1\UpdateWorkspaceRequest;
+use App\Http\Resources\CheckResource;
+use App\Http\Resources\DeploymentResource;
+use App\Http\Resources\IncidentResource;
+use App\Http\Resources\ProjectResource;
+use App\Models\Project;
 use App\Models\Workspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Real: workspaces owned by the signed-in user (single owner, no members). */
 class WorkspaceController extends ApiController
@@ -41,6 +47,30 @@ class WorkspaceController extends ApiController
         $model->update($request->validated());
 
         return $this->ok($this->payload($model));
+    }
+
+    /** A copy of the workspace as one JSON file: projects, deploys, incidents, recent checks. */
+    public function export(Request $request, string $workspace): StreamedResponse
+    {
+        $model = $this->owned($request, $workspace);
+        $projects = $model->projects()->with(['deployments.triggeredBy', 'incidents.project'])->get();
+
+        $payload = [
+            'exported_at' => now()->toIso8601ZuluString(),
+            'workspace' => MeController::workspacePayload($model),
+            'projects' => $projects->map(fn (Project $p) => [
+                'project' => (new ProjectResource($p))->resolve($request),
+                'deployments' => DeploymentResource::collection($p->deployments)->resolve($request),
+                'incidents' => IncidentResource::collection($p->incidents)->resolve($request),
+                'checks' => CheckResource::collection($p->checks()->latest('checked_at')->limit(2000)->get())->resolve($request),
+            ])->all(),
+        ];
+
+        return response()->streamDownload(
+            fn () => print json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            "venn-{$model->slug}.json",
+            ['Content-Type' => 'application/json'],
+        );
     }
 
     /** Only team workspaces can go; the personal one leaves with the account. */

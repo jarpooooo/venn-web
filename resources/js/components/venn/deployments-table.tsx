@@ -199,7 +199,8 @@ export function DeploymentsTable({
                             >
                                 Logs
                             </Link>
-                            {d.status === 'queued' && (
+                            {(d.status === 'queued' ||
+                                d.status === 'building') && (
                                 <button
                                     type="button"
                                     onClick={() => void cancel(d)}
@@ -341,7 +342,8 @@ export function DeploymentsTable({
                                                     View logs
                                                 </Link>
                                             </DropdownMenuItem>
-                                            {d.status === 'queued' && (
+                                            {(d.status === 'queued' ||
+                                                d.status === 'building') && (
                                                 <DropdownMenuItem
                                                     onSelect={() =>
                                                         void cancel(d)
