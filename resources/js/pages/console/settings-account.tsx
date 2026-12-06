@@ -264,7 +264,7 @@ export default function SettingsAccount({
                             href="/settings/password"
                             className={btnSecondary}
                         >
-                            Change password
+                            Change
                         </Link>
                     </Row>
                     <Row

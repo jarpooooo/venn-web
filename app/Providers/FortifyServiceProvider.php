@@ -74,9 +74,8 @@ class FortifyServiceProvider extends ServiceProvider
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
-
-        Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
+        // Venn asks for the password inside its own dialogs (W23b); no separate page.
+        Fortify::confirmPasswordView(fn () => redirect('/settings/account'));
     }
 
     /**

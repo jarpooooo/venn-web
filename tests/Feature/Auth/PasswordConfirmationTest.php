@@ -1,18 +1,11 @@
 <?php
 
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
-test('confirm password screen can be rendered', function () {
-    $user = User::factory()->create();
-
-    $response = $this->actingAs($user)->get(route('password.confirm'));
-
-    $response->assertOk();
-
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('auth/confirm-password'),
-    );
+test('confirm password goes to the Venn account page (no starter page)', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('password.confirm'))
+        ->assertRedirect('/settings/account');
 });
 
 test('password confirmation requires authentication', function () {

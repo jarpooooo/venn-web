@@ -9,8 +9,8 @@ const MIN_LENGTH = 8;
 
 /**
  * Change password in the Venn style (replaces the starter kit page in the
- * account flow). Saves through PUT /settings/password (Fortify rules: current
- * password, min 8, confirmed; 6 tries a minute).
+ * account flow). Saves through PUT /settings/password (current password, min 8, confirmed; signs out other devices;
+ * 6 tries a minute).
  */
 export default function SettingsPassword() {
     const { user, workspace } = useCurrentUser();
@@ -52,7 +52,7 @@ export default function SettingsPassword() {
             <div className="flex max-w-[1144px] flex-col gap-8">
                 <Section
                     title="Password"
-                    body="Use at least 8 characters. Other devices stay signed in."
+                    body="Use at least 8 characters. Other devices get signed out."
                 >
                     {verified ? (
                         <form

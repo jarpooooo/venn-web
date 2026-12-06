@@ -5,7 +5,7 @@ namespace App\Actions\Monitoring;
 use App\Exceptions\UnsafeUrl;
 use App\Models\Check;
 use App\Models\Project;
-use App\Support\SafeUrl;
+use App\Support\UrlSafetyGuard;
 use Throwable;
 
 /**
@@ -50,10 +50,10 @@ class RunCheck
     {
         $started = hrtime(true);
 
-        // SafeUrl re-checks the address now (DNS may have changed since it was
+        // UrlSafetyGuard re-checks the address now (DNS may have changed since it was
         // saved) and pins the request to that IP, so it cannot be rebound.
         try {
-            $response = SafeUrl::get($url, 10);
+            $response = UrlSafetyGuard::fetch($url);
         } catch (UnsafeUrl $e) {
             return [false, null, null, $e->getMessage()];
         } catch (Throwable) {
