@@ -24,7 +24,6 @@ export const stacks: Stack[] = [
     s('JavaScript', 'javascript', 'Languages', 46),
     s('TypeScript', 'typescript', 'Languages', 46),
     s('HTML', 'html5', 'Languages', 42),
-    s('CSS', 'css', 'Languages', 42),
     s('Next.js', 'nextjs', 'Frameworks', 87, true),
     s('React', 'react', 'Libraries', 44),
     s('Vue', 'vue', 'Libraries', 46),
