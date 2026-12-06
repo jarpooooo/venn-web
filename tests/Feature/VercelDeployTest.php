@@ -8,8 +8,10 @@ use App\Models\Deployment;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Vercel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     config(['services.vercel.token' => 'vtok', 'services.vercel.team_id' => null]);
@@ -42,13 +44,12 @@ function queuedDeployment(array $attributes = []): Deployment
 
 function fakeGithubAndVercel(array $files = ['index.html' => '<h1>hi</h1>', 'css/app.css' => 'body{}'], array $vercel = []): void
 {
-    Http::fake([
+    Http::fake($vercel + [
         'api.github.com/repos/devcat/site/commits/*' => Http::response(['sha' => 'abc1234def5678abc1234def5678abc1234def56']),
         'api.github.com/repos/devcat/site/zipball/*' => Http::response(repoZip($files)),
         'api.vercel.com/v2/files*' => Http::response(['urls' => []]),
         'api.vercel.com/v13/deployments?*' => Http::response(['id' => 'dpl_v1', 'url' => 'venn-prj-x-abc.vercel.app', 'readyState' => 'QUEUED', 'projectId' => 'prj_vercel1']),
         'api.vercel.com/v9/projects/*' => Http::response([]),
-        ...$vercel,
     ]);
 }
 
@@ -56,6 +57,8 @@ it('uploads the repo files and starts the Vercel deployment', function () {
     Queue::fake();
     fakeGithubAndVercel();
     $deployment = queuedDeployment();
+
+    $name = Str::slug($deployment->project->name).'-'.$deployment->project->workspace->slug;
 
     app(StartDeployment::class)($deployment);
 
@@ -67,13 +70,13 @@ it('uploads the repo files and starts the Vercel deployment', function () {
     Queue::assertPushed(PollDeployment::class);
 
     Http::assertSent(fn ($r) => str_contains($r->url(), 'api.vercel.com/v2/files') && $r->hasHeader('x-vercel-digest', sha1('<h1>hi</h1>')) && $r->hasHeader('Authorization', 'Bearer vtok'));
-    Http::assertSent(function ($r) {
+    Http::assertSent(function ($r) use ($name) {
         if (! str_contains($r->url(), 'api.vercel.com/v13/deployments')) {
             return false;
         }
 
         return $r['target'] === 'production'
-            && str_starts_with($r['name'], 'venn-prj-')
+            && $r['name'] === $name
             && collect($r['files'])->pluck('file')->sort()->values()->all() === ['css/app.css', 'index.html'];
     });
 });
@@ -218,4 +221,55 @@ it('does not start a job for a rollback target that is not live', function () {
     $this->actingAs($deployment->project->workspace->owner)->postJson("/api/v1/deployments/{$deployment->public_id}/rollback")->assertStatus(409);
 
     Queue::assertNothingPushed();
+});
+
+it('names the Vercel project after the project and its workspace', function () {
+    $project = queuedDeployment()->project;
+    $project->update(['name' => 'Slicing Component']);
+
+    expect(Vercel::preferredName($project->fresh()))->toBe('slicing-component-'.$project->workspace->slug);
+});
+
+it('adds a random suffix when that Vercel name is already taken', function () {
+    Queue::fake();
+    fakeGithubAndVercel(vercel: [
+        'api.vercel.com/v9/projects/*' => Http::response(['id' => 'prj_someone_else', 'name' => 'x']),
+    ]);
+    $deployment = queuedDeployment();
+    $preferred = Vercel::preferredName($deployment->project);
+
+    app(StartDeployment::class)($deployment);
+
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'v13/deployments') && $r['name'] !== $preferred && str_starts_with($r['name'], $preferred.'-') && strlen($r['name']) === strlen($preferred) + 5);
+});
+
+it('keeps the Vercel project name it already has', function () {
+    Queue::fake();
+    $deployment = queuedDeployment();
+    $deployment->project->update(['vercel_project_id' => 'prj_vercel1']);
+    fakeGithubAndVercel(vercel: ['api.vercel.com/v9/projects/prj_vercel1*' => Http::response(['id' => 'prj_vercel1', 'name' => 'my-chosen-name'])]);
+
+    app(StartDeployment::class)($deployment);
+
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'v13/deployments') && $r['name'] === 'my-chosen-name');
+    Http::assertNotSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), '/v9/projects/prj_vercel1') && isset($r['name']));
+});
+
+it('renames an old random-named Vercel project to the readable name', function () {
+    Queue::fake();
+    $deployment = queuedDeployment();
+    $deployment->project->update(['vercel_project_id' => 'prj_vercel1']);
+    $preferred = Vercel::preferredName($deployment->project);
+    fakeGithubAndVercel(vercel: [
+        // order matters: the exact name lookup must come before the id lookup
+        'api.vercel.com/v9/projects/'.$preferred.'*' => Http::response(['error' => ['code' => 'not_found']], 404),
+        'api.vercel.com/v9/projects/prj_vercel1*' => Http::sequence()
+            ->push(['id' => 'prj_vercel1', 'name' => 'venn-prj-old123'])
+            ->push(['id' => 'prj_vercel1', 'name' => $preferred]),
+    ]);
+
+    app(StartDeployment::class)($deployment);
+
+    Http::assertSent(fn ($r) => $r->method() === 'PATCH' && str_contains($r->url(), '/v9/projects/prj_vercel1') && ($r['name'] ?? null) === $preferred);
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'v13/deployments') && $r['name'] === $preferred);
 });

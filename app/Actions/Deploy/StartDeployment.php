@@ -46,7 +46,7 @@ class StartDeployment
                 $files[] = ['file' => $file['path'], 'sha' => $shas[$i], 'size' => strlen($file['contents'])];
             }
 
-            $name = Vercel::projectName($project->public_id);
+            $name = $this->vercel->nameFor($project);
             $started = $this->vercel->createDeployment($name, $files);
 
             $deployment->update([
@@ -59,6 +59,7 @@ class StartDeployment
             }
 
             $this->vercel->openAccess($name);
+            $this->vercel->claimAddress($name);
             $this->log($deployment, 'info', 'Uploaded '.count($files).' files. Vercel is building.');
 
             PollDeployment::dispatch($deployment->id, time() + self::MAX_BUILD_SECONDS)->delay(5);

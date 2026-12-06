@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Project;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -18,10 +20,73 @@ class Vercel
         return filled(config('services.vercel.token'));
     }
 
-    /** Vercel project name for a Venn project: venn-prj-abc123. */
-    public static function projectName(string $publicId): string
+    /** Readable Vercel project name, which also becomes the address: slicing-component-muhammad-fajar. */
+    public static function preferredName(Project $project): string
     {
-        return 'venn-'.strtolower(str_replace('_', '-', $publicId));
+        $name = Str::limit(Str::slug($project->name), 50, '');
+        $owner = Str::limit(Str::slug($project->workspace->slug), 40, '');
+
+        return trim($name.'-'.$owner, '-');
+    }
+
+    /**
+     * The Vercel project name to deploy into. A project keeps the name it
+     * already has; old random "venn-prj-..." names are renamed once.
+     * Names are unique across all of Vercel, so a taken one gets a short suffix.
+     */
+    public function nameFor(Project $project): string
+    {
+        $preferred = self::preferredName($project);
+
+        if ($id = $project->vercel_project_id) {
+            $current = $this->nameOf($id);
+
+            if ($current !== null && ! str_starts_with($current, 'venn-prj-')) {
+                return $current;
+            }
+
+            if ($current !== null) {
+                $target = $this->freeName($preferred);
+
+                return $this->rename($id, $target) ? $target : $current;
+            }
+        }
+
+        return $this->freeName($preferred);
+    }
+
+    private function freeName(string $preferred): string
+    {
+        $candidate = $preferred;
+
+        for ($try = 0; $try < 4; $try++) {
+            if (! $this->exists($candidate)) {
+                return $candidate;
+            }
+
+            $candidate = $preferred.'-'.Str::lower(Str::random(4));
+        }
+
+        return $candidate;
+    }
+
+    private function exists(string $name): bool
+    {
+        $r = $this->http()->get('/v9/projects/'.$name);
+
+        return $r->ok() && filled($r->json('id'));
+    }
+
+    private function nameOf(string $projectId): ?string
+    {
+        $r = $this->http()->get('/v9/projects/'.$projectId);
+
+        return $r->ok() ? $r->json('name') : null;
+    }
+
+    private function rename(string $projectId, string $name): bool
+    {
+        return $this->http()->patch('/v9/projects/'.$projectId, ['name' => $name])->ok();
     }
 
     /** Upload one file's bytes; Vercel keys it by its sha1. */
@@ -96,6 +161,12 @@ class Vercel
         return ['id' => $response->json('id'), 'project_id' => $response->json('projectId')];
     }
 
+    /** Attach "<project name>.vercel.app" to the project. A rename alone does not create it. Best effort. */
+    public function claimAddress(string $projectName): void
+    {
+        $this->http()->post('/v10/projects/'.$projectName.'/domains', ['name' => $projectName.'.vercel.app']);
+    }
+
     /** Venn's own checks must reach the live address, so turn off login protection. Best effort. */
     public function openAccess(string $projectName): void
     {
@@ -108,7 +179,11 @@ class Vercel
         $d = $this->http()->get('/v13/deployments/'.$deploymentId)->throw();
 
         $aliases = collect($d->json('alias') ?? []);
-        $host = $aliases->first(fn ($a) => ! str_contains($a, '-git-')) ?? $aliases->first() ?? $d->json('url');
+        $clean = $d->json('name') ? $d->json('name').'.vercel.app' : null;
+        $host = $aliases->first(fn ($a) => $a === $clean)
+            ?? $aliases->first(fn ($a) => ! str_contains($a, '-git-'))
+            ?? $aliases->first()
+            ?? $d->json('url');
 
         return [
             'state' => (string) $d->json('readyState'),
