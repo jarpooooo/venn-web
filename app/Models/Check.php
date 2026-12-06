@@ -4,12 +4,16 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Check extends Model
 {
-    use HasPublicId;
+    use HasPublicId, MassPrunable;
+
+    /** The longest chart range is 30 days; keep a few more, drop the rest. */
+    public const KEEP_DAYS = 35;
 
     protected static string $publicIdPrefix = 'chk_';
 
@@ -23,6 +27,12 @@ class Check extends Model
             'response_ms' => 'integer',
             'checked_at' => 'datetime',
         ];
+    }
+
+    /** @return Builder<Check> */
+    public function prunable(): Builder
+    {
+        return static::where('checked_at', '<', now()->subDays(self::KEEP_DAYS));
     }
 
     /** @return BelongsTo<Project, $this> */

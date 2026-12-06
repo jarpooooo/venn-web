@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Deploy\RemoveVercelProjects;
 use App\Http\Requests\Api\V1\StoreWorkspaceRequest;
 use App\Http\Requests\Api\V1\UpdateWorkspaceRequest;
 use App\Models\Workspace;
@@ -40,6 +41,28 @@ class WorkspaceController extends ApiController
         $model->update($request->validated());
 
         return $this->ok($this->payload($model));
+    }
+
+    /** Only team workspaces can go; the personal one leaves with the account. */
+    public function destroy(Request $request, string $workspace, RemoveVercelProjects $removeVercel): JsonResponse
+    {
+        $model = $this->owned($request, $workspace);
+
+        if ($model->type === 'personal') {
+            return response()->json(['message' => 'Your personal workspace goes away with your account.', 'errors' => (object) []], 409);
+        }
+
+        if ($request->input('confirm') !== $model->name) {
+            return response()->json([
+                'message' => 'Type the workspace name exactly to confirm.',
+                'errors' => ['confirm' => ['Type the workspace name exactly to confirm.']],
+            ], 422);
+        }
+
+        $removeVercel($model->projects()->get());
+        $model->delete();
+
+        return $this->noContent();
     }
 
     /** 404 (not 403) for other people's workspaces, so ids can't be probed. */

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Auth\IssueVerificationCode;
+use App\Actions\Deploy\RemoveVercelProjects;
 use App\Http\Requests\Api\V1\DeleteAccountRequest;
 use App\Http\Requests\Api\V1\UpdateAccountRequest;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,9 +43,10 @@ class AccountSettingsController extends ApiController
     }
 
     /** W23b: type your email to confirm. Removes the user, workspaces, projects (FK cascade). */
-    public function destroy(DeleteAccountRequest $request): JsonResponse
+    public function destroy(DeleteAccountRequest $request, RemoveVercelProjects $removeVercel): JsonResponse
     {
         $user = $request->user();
+        $removeVercel(Project::ownedBy($user)->get());
 
         Auth::guard('web')->logout();
 

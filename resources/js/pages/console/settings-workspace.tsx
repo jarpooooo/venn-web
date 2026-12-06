@@ -67,6 +67,29 @@ export default function SettingsWorkspace({
             .finally(() => setSaving(false));
     };
 
+    const remove = () => {
+        const typed = window.prompt(
+            `This removes ${workspace.projects_count} projects and their deploys. Type "${workspace.name}" to confirm.`,
+        );
+
+        if (typed === null) {
+            return;
+        }
+
+        api('DELETE', `workspaces/${workspace.id}`, { confirm: typed })
+            .then(() => {
+                toast.success('Workspace deleted');
+                router.visit('/projects');
+            })
+            .catch((e: unknown) => {
+                toast.error(
+                    isApiError(e) && e.status === 422
+                        ? 'That name does not match.'
+                        : 'Could not delete. Try again.',
+                );
+            });
+    };
+
     return (
         <VennAppLayout title="Settings" scope={workspace.slug}>
             <Head title="Settings" />
@@ -198,11 +221,10 @@ export default function SettingsWorkspace({
                                     Go to account
                                 </a>
                             ) : (
-                                // TODO(real): DELETE /api/v1/workspaces/{id} for team workspaces.
                                 <button
                                     type="button"
-                                    disabled
-                                    className="inline-flex h-8 items-center rounded-control border border-danger bg-surface px-3 text-small font-semibold text-danger disabled:opacity-40"
+                                    onClick={remove}
+                                    className="inline-flex h-8 items-center rounded-control border border-danger bg-surface px-3 text-small font-semibold text-danger hover:bg-danger-surface"
                                 >
                                     Delete workspace
                                 </button>

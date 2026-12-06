@@ -35,7 +35,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('me', MeController::class)->name('me');
 
-        Route::apiResource('workspaces', WorkspaceController::class)->except('destroy');
+        Route::apiResource('workspaces', WorkspaceController::class);
 
         Route::get('projects/{project}/overview', [ProjectController::class, 'overview'])->name('projects.overview');
         Route::apiResource('projects', ProjectController::class);
@@ -45,14 +45,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('deployments', [DeploymentController::class, 'index'])->name('deployments.index');
         Route::get('projects/{project}/deployments', [DeploymentController::class, 'forProject'])->name('projects.deployments.index');
-        Route::post('projects/{project}/deployments', [DeploymentController::class, 'store'])->name('projects.deployments.store');
+        Route::post('projects/{project}/deployments', [DeploymentController::class, 'store'])->middleware('throttle:10,1')->name('projects.deployments.store');
         Route::get('deployments/{deployment}', [DeploymentController::class, 'show'])->name('deployments.show');
         Route::get('deployments/{deployment}/logs', [DeploymentController::class, 'logs'])->name('deployments.logs');
         Route::post('deployments/{deployment}/cancel', [DeploymentController::class, 'cancel'])->name('deployments.cancel');
-        Route::post('deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->name('deployments.rollback');
+        Route::post('deployments/{deployment}/rollback', [DeploymentController::class, 'rollback'])->middleware('throttle:10,1')->name('deployments.rollback');
 
         Route::get('projects/{project}/checks', [CheckController::class, 'index'])->name('projects.checks.index');
-        Route::post('projects/{project}/checks/run', [CheckController::class, 'run'])->name('projects.checks.run');
+        Route::post('projects/{project}/checks/run', [CheckController::class, 'run'])->middleware('throttle:10,1')->name('projects.checks.run');
         Route::get('projects/{project}/metrics', MetricController::class)->name('projects.metrics');
         Route::get('runtimes', RuntimeController::class)->name('runtimes');
         Route::get('usage', UsageController::class)->name('usage');

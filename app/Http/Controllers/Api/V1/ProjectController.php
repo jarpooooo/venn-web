@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Deploy\RemoveVercelProjects;
 use App\Http\Requests\Api\V1\DeleteProjectRequest;
 use App\Http\Requests\Api\V1\StoreProjectRequest;
 use App\Http\Requests\Api\V1\UpdateProjectRequest;
@@ -11,13 +12,10 @@ use App\Http\Resources\IncidentResource;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\User;
-use App\Services\Vercel;
 use App\Services\WorkspaceLimits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Throwable;
 
 /** Real: projects in the user's workspaces. */
 class ProjectController extends ApiController
@@ -89,7 +87,7 @@ class ProjectController extends ApiController
     }
 
     /** W24b: type the project name to confirm. Soft delete. */
-    public function destroy(DeleteProjectRequest $request, string $project, Vercel $vercel): JsonResponse
+    public function destroy(DeleteProjectRequest $request, string $project, RemoveVercelProjects $removeVercel): JsonResponse
     {
         $model = $this->ownedProject($request->user(), $project);
 
@@ -100,13 +98,7 @@ class ProjectController extends ApiController
             ], 422);
         }
 
-        if ($model->vercel_project_id && $vercel->configured()) {
-            try {
-                $vercel->deleteProject($model->vercel_project_id);
-            } catch (Throwable $e) {
-                Log::warning('Could not remove the Vercel project', ['project' => $model->public_id, 'error' => $e->getMessage()]);
-            }
-        }
+        $removeVercel([$model]);
 
         $model->delete();
 
