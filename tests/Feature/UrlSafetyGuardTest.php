@@ -6,6 +6,11 @@ use App\Models\Project;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\UrlSafetyGuard;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\CurlHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Http;
 
 const PRIVATE_MSG = "Private or local addresses can't be monitored.";
@@ -83,13 +88,29 @@ it('stops after 3 redirects', function () {
     Http::assertSentCount(4);
 });
 
-it('pins the checked IP and caps size', function () {
+it('pins the checked IP and caps size with options Guzzle accepts', function () {
     UrlSafetyGuard::resolveUsing(fn () => ['93.184.216.34']);
     $target = UrlSafetyGuard::inspect('https://site.example/health');
+    $options = UrlSafetyGuard::requestOptions($target);
 
     expect($target['ok'])->toBeTrue()
-        ->and(UrlSafetyGuard::requestOptions($target)['curl'][CURLOPT_RESOLVE])->toBe(['site.example:443:93.184.216.34'])
-        ->and(UrlSafetyGuard::requestOptions($target)['curl'][CURLOPT_MAXFILESIZE])->toBe(UrlSafetyGuard::MAX_BYTES);
+        ->and($options['curl'])->toBe([CURLOPT_RESOLVE => ['site.example:443:93.184.216.34']])
+        ->and($options)->toHaveKeys(['on_headers', 'progress'])
+        // `stream` would switch Guzzle to a handler that rejects every cURL option.
+        ->and($options)->not->toHaveKey('stream');
+
+    $big = new Response(200, ['Content-Length' => (string) (UrlSafetyGuard::MAX_BYTES + 1)]);
+    expect(fn () => $options['on_headers']($big))->toThrow(UnsafeUrl::class)
+        ->and(fn () => $options['progress'](0, UrlSafetyGuard::MAX_BYTES + 1))->toThrow(UnsafeUrl::class);
+});
+
+it('is accepted by the real cURL handler (Http::fake would hide a rejected option)', function () {
+    UrlSafetyGuard::resolveUsing(fn () => ['127.0.0.1']);
+    $options = UrlSafetyGuard::requestOptions(['host' => 'site.example', 'port' => 1, 'ip' => '127.0.0.1']);
+    $client = new Client(['handler' => HandlerStack::create(new CurlHandler), 'timeout' => 2]);
+
+    // Port 1 refuses the connection. A ConnectException means the options passed validation.
+    expect(fn () => $client->get('http://site.example:1/', $options))->toThrow(ConnectException::class);
 });
 
 it('resolves DNS once per hop, so rebinding cannot win', function () {

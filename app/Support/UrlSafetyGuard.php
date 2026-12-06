@@ -104,7 +104,7 @@ class UrlSafetyGuard
     }
 
     /**
-     * Guzzle options: pin the checked IP, cap time and size.
+     * Guzzle options: pin the checked IP and cap the body size. Never `stream` (forces a handler that rejects cURL options) and no other cURL options (Guzzle only allow-lists a few).
      *
      * @param  array{host: string, port: int, ip: string}  $target
      * @return array<string, mixed>
@@ -113,13 +113,13 @@ class UrlSafetyGuard
     {
         $ip = str_contains($target['ip'], ':') ? "[{$target['ip']}]" : $target['ip'];
 
+        $tooBig = fn () => throw new UnsafeUrl('That page is too big to check.');
+
         return [
-            'stream' => true,
-            'curl' => [
-                CURLOPT_RESOLVE => ["{$target['host']}:{$target['port']}:{$ip}"],
-                CURLOPT_MAXFILESIZE => self::MAX_BYTES,
-                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            ],
+            // Guzzle allow-lists cURL options; RESOLVE is the one that pins the IP.
+            'curl' => [CURLOPT_RESOLVE => ["{$target['host']}:{$target['port']}:{$ip}"]],
+            'on_headers' => fn ($response) => (int) $response->getHeaderLine('Content-Length') > self::MAX_BYTES ? $tooBig() : null,
+            'progress' => fn ($downloadTotal, $downloaded) => $downloaded > self::MAX_BYTES ? $tooBig() : null,
         ];
     }
 

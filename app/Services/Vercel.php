@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 /**
  * Vercel REST API for the one Venn-owned account. Every call throws on an
@@ -33,6 +35,47 @@ class Vercel
             ->post('/v2/files')->throw();
 
         return $sha;
+    }
+
+    /**
+     * Upload many files, 8 at a time (one by one took ~1 s per file).
+     * Identical files are sent once. Returns the sha1 of each input, same order.
+     *
+     * @param  list<string>  $contents
+     * @return list<string>
+     */
+    public function uploadMany(array $contents): array
+    {
+        $unique = [];
+
+        foreach ($contents as $bytes) {
+            $unique[sha1($bytes)] = $bytes;
+        }
+
+        $url = 'https://api.vercel.com/v2/files'.(config('services.vercel.team_id') ? '?teamId='.urlencode(config('services.vercel.team_id')) : '');
+
+        foreach (array_chunk($unique, 8, preserve_keys: true) as $batch) {
+            $responses = Http::pool(function (Pool $pool) use ($batch, $url) {
+                foreach ($batch as $sha => $bytes) {
+                    $pool->as((string) $sha)
+                        ->withToken((string) config('services.vercel.token'))
+                        ->timeout(60)
+                        ->withHeaders(['x-vercel-digest' => (string) $sha])
+                        ->withBody($bytes, 'application/octet-stream')
+                        ->post($url);
+                }
+            });
+
+            foreach ($responses as $response) {
+                if ($response instanceof Throwable) {
+                    throw $response;
+                }
+
+                $response->throw();
+            }
+        }
+
+        return array_map('sha1', $contents);
     }
 
     /**

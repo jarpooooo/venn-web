@@ -39,14 +39,11 @@ class StartDeployment
             [$owner, $repo] = explode('/', (string) $project->repo_full_name, 2) + [1 => ''];
             $snapshot = $this->github->snapshot($owner, $repo, $deployment->commit_sha ?? $deployment->branch);
 
+            $shas = $this->vercel->uploadMany(array_column($snapshot['files'], 'contents'));
             $files = [];
 
-            foreach ($snapshot['files'] as $file) {
-                $files[] = [
-                    'file' => $file['path'],
-                    'sha' => $this->vercel->upload($file['contents']),
-                    'size' => strlen($file['contents']),
-                ];
+            foreach ($snapshot['files'] as $i => $file) {
+                $files[] = ['file' => $file['path'], 'sha' => $shas[$i], 'size' => strlen($file['contents'])];
             }
 
             $name = Vercel::projectName($project->public_id);
