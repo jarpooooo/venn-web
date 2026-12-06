@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/venn/icon';
+import { Reveal } from '@/components/venn/reveal';
 import { ThemedImage } from '@/components/venn/themed-image';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { usePlatform } from '@/hooks/use-platform';
@@ -44,11 +45,21 @@ export default function Landing() {
             <Head title="Set up, run and ship any stack" />
             <div className="overflow-x-clip">
                 <Hero />
-                <DesktopApp />
-                <StackSection />
-                <HowItWorks />
-                <ShipTimeline />
-                <MonitoringBand />
+                <Reveal>
+                    <DesktopApp />
+                </Reveal>
+                <Reveal>
+                    <StackSection />
+                </Reveal>
+                <Reveal>
+                    <HowItWorks />
+                </Reveal>
+                <Reveal>
+                    <ShipTimeline />
+                </Reveal>
+                <Reveal>
+                    <MonitoringBand />
+                </Reveal>
             </div>
         </>
     );
@@ -89,7 +100,7 @@ function Hero() {
             <div
                 className={cn(container, 'relative pt-12 pb-16 lg:pt-[120px]')}
             >
-                <div className="max-w-[600px]">
+                <div className="venn-stagger max-w-[600px]">
                     <h1 className="font-display text-[40px] leading-[44px] font-bold tracking-[-1px] text-text-strong md:text-display">
                         Node.js or plain HTML. Venn installs it, runs it, ships
                         it.
@@ -356,8 +367,9 @@ function StackSection() {
 
                 <div className="flex-1">
                     <ul
+                        key={filter}
                         id="stack-grid"
-                        className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5"
+                        className="venn-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5"
                     >
                         {shown.map((x, i) => (
                             <li
@@ -369,11 +381,7 @@ function StackSection() {
                                           }
                                         : undefined
                                 }
-                                className={cn(
-                                    'flex h-[140px] flex-col items-center rounded-card border border-line bg-surface pt-[19px]',
-                                    i >= STACK_PREVIEW &&
-                                        'animate-in duration-300 fill-mode-backwards fade-in slide-in-from-bottom-2',
-                                )}
+                                className="venn-lift flex h-[140px] flex-col items-center rounded-card border border-line bg-surface pt-[19px]"
                             >
                                 <span className="flex size-16 items-center justify-center">
                                     <img

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Icon } from '@/components/venn/icon';
 import { ThemeToggle } from '@/components/venn/theme-toggle';
@@ -21,11 +21,14 @@ export default function PublicLayout({
     children: React.ReactNode;
 }) {
     useLenis();
+    const path = usePage().url.split('?')[0];
 
     return (
         <div className="flex min-h-svh flex-col bg-page text-text-strong">
             <SiteNav />
-            <main className="flex-1">{children}</main>
+            <main key={path} className="venn-page flex-1">
+                {children}
+            </main>
             <SiteFooter />
         </div>
     );
@@ -48,9 +51,9 @@ function SiteNav() {
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                'relative flex h-full items-center px-2.5 text-nav font-medium text-text-body transition-colors hover:text-text-strong',
+                                'relative flex h-full items-center px-2.5 text-nav font-medium text-text-body transition-colors after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand after:transition-transform after:duration-300 hover:text-text-strong hover:after:scale-x-100',
                                 isCurrentOrParentUrl(item.href) &&
-                                    'text-text-strong after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:bg-brand',
+                                    'text-text-strong after:scale-x-100',
                             )}
                         >
                             {item.label}

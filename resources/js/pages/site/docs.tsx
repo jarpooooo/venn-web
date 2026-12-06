@@ -34,7 +34,10 @@ export default function Docs({ slug = DEFAULT_DOC }: { slug?: string }) {
                 <div className="lg:grid lg:grid-cols-[272px_1fr_152px] lg:gap-0">
                     <Sidebar current={page.slug} track={page.track} />
 
-                    <article className="min-w-0 lg:border-l lg:border-line lg:pr-12 lg:pl-12">
+                    <article
+                        key={page.slug}
+                        className="venn-page min-w-0 lg:border-l lg:border-line lg:pr-12 lg:pl-12"
+                    >
                         <p className="text-small text-text-muted">
                             {docTracks[page.track].label}
                             <span className="mx-2">/</span>

@@ -461,11 +461,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .venn-page {
-        animation: venn-rise 420ms var(--ease-venn) both;
+        animation: venn-rise 420ms var(--ease-venn) backwards;
     }
 
     .venn-stagger > * {
-        animation: venn-rise 520ms var(--ease-venn) both;
+        animation: venn-rise 520ms var(--ease-venn) backwards;
     }
 
     .venn-stagger > :nth-child(1) {
@@ -516,6 +516,34 @@
     .venn-grow {
         transform-origin: bottom;
         animation: venn-grow 600ms var(--ease-venn) both;
+    }
+
+    /* Scroll reveal (see components/venn/reveal.tsx). Visible unless JS hides it. */
+    .venn-reveal {
+        transition:
+            opacity 650ms var(--ease-venn),
+            transform 650ms var(--ease-venn);
+    }
+
+    .venn-reveal[data-reveal='hidden'] {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    /* Every real button answers a press. */
+    button:not(:disabled),
+    [role='button'],
+    a[class*='bg-brand'] {
+        transition:
+            transform 120ms var(--ease-venn),
+            background-color 160ms,
+            color 160ms,
+            opacity 160ms;
+    }
+
+    button:not(:disabled):active,
+    a[class*='bg-brand']:active {
+        transform: scale(0.97);
     }
 }
 

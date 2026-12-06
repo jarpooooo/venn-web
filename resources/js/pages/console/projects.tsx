@@ -13,6 +13,7 @@ import { DeployStatus, ProjectStateDot } from '@/components/venn/status';
 import { VerifyBanner } from '@/components/venn/verify-banner';
 import VennAppLayout from '@/layouts/venn/app-layout';
 import { useUsage } from '@/lib/use-usage';
+import { useCountUp } from '@/hooks/use-count-up';
 import { cn } from '@/lib/utils';
 import {
     ago,
@@ -387,12 +388,17 @@ function ProjectTable({ items }: { items: ConsoleProject[] }) {
 }
 
 function HealthCard({ health }: { health: Health }) {
+    const uptime = useCountUp(health.uptime ?? 0);
+    const checks = useCountUp(health.checks);
+    const decimals = (String(health.uptime ?? '').split('.')[1] ?? '').length;
     const rows: [string, string][] = [
         [
             'Uptime',
-            health.uptime === null ? 'No checks yet' : `${health.uptime}%`,
+            health.uptime === null
+                ? 'No checks yet'
+                : `${uptime.toFixed(decimals)}%`,
         ],
-        ['Checks', String(health.checks)],
+        ['Checks', String(Math.round(checks))],
         [
             'Deployments',
             health.deploys === 0
@@ -425,7 +431,7 @@ function HealthCard({ health }: { health: Health }) {
                             className="flex items-center justify-between"
                         >
                             <dt className="text-text-body">{k}</dt>
-                            <dd className="font-medium">{v}</dd>
+                            <dd className="tabular font-medium">{v}</dd>
                         </div>
                     ))}
                 </dl>
