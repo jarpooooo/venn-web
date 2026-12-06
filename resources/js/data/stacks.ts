@@ -19,10 +19,12 @@ const s = (
     mono = false,
 ): Stack => ({ name, logo, category, logoWidth, mono });
 
-// Urutan W01 "Landing semua stack" (2076:178), hanya JS/static (keputusan produk). 15 pertama tampil default.
+// Hanya JS/static (keputusan produk). Urutan awal dari W01 "Landing semua stack" (2076:178), lalu ditambah stack JS/static lain. 15 pertama tampil default.
 export const stacks: Stack[] = [
     s('JavaScript', 'javascript', 'Languages', 46),
     s('TypeScript', 'typescript', 'Languages', 46),
+    s('HTML', 'html5', 'Languages', 42),
+    s('CSS', 'css', 'Languages', 42),
     s('Next.js', 'nextjs', 'Frameworks', 87, true),
     s('React', 'react', 'Libraries', 44),
     s('Vue', 'vue', 'Libraries', 46),
@@ -32,6 +34,16 @@ export const stacks: Stack[] = [
     s('Astro', 'astro', 'Frameworks', 36),
     s('Remix', 'remix', 'Frameworks', 46, true),
     s('SvelteKit', 'sveltekit', 'Frameworks', 38),
+    s('Vite', 'vite', 'Frameworks', 42),
+    s('Solid', 'solid', 'Libraries', 42),
+    s('Preact', 'preact', 'Libraries', 42),
+    s('Qwik', 'qwik', 'Frameworks', 42),
+    s('Gatsby', 'gatsby', 'Frameworks', 42),
+    s('Eleventy', 'eleventy', 'Frameworks', 42, true),
+    s('VitePress', 'vitepress', 'Frameworks', 42),
+    s('Docusaurus', 'docusaurus', 'Frameworks', 42),
+    s('Lit', 'lit', 'Libraries', 38),
+    s('Three.js', 'threedotjs', 'Libraries', 40, true),
     s('Alpine.js', 'alpinejs', 'Libraries', 46),
     s('HTMX', 'htmx', 'Libraries', 76),
     s('Angular', 'angular', 'Libraries', 43),
