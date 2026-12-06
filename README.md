@@ -23,6 +23,8 @@ Butuh PHP 8.4, Composer, Node.js 22 dan MySQL lokal (mis. lewat TablePlus/XAMPP)
     ```
     Buka http://localhost:8000.
 
+Sign in dengan GitHub: buat OAuth app di github.com/settings/developers (callback `http://localhost:8000/auth/github/callback`), lalu isi `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI` di `.env`.
+
 Kode verifikasi email: dengan `MAIL_MAILER=log` kodenya masuk ke `storage/logs/laravel.log`.
 Untuk kirim email asli, isi `MAIL_*` dengan login SMTP (jangan commit `.env`).
 
@@ -66,6 +68,6 @@ node tests/visual/qa.mjs
 
 - Deploy ke Vercel sungguhan (sekarang deploy dibuat di database dan berhenti di status antrean).
 - Menyimpan laporan dari halaman Report.
-- Sign in dengan GitHub (tombol masih "coming soon"), rollback sungguhan, domain custom.
+- Rollback sungguhan, domain custom.
 
 Dokumentasi API: [docs/api.md](docs/api.md).

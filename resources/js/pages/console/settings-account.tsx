@@ -7,6 +7,7 @@ import {
     SettingsRow as Row,
     SettingsSection as Section,
 } from '@/components/venn/settings-section';
+import { useGithubNotice } from '@/lib/github-notice';
 import { Switch } from '@/components/venn/switch';
 import VennAppLayout from '@/layouts/venn/app-layout';
 import { api, isApiError } from '@/lib/api';
@@ -36,6 +37,7 @@ export default function SettingsAccount({
     notifications: { in_app: boolean; email: boolean };
     workspace: { slug: string; projects_count: number } | null;
 }) {
+    useGithubNotice();
     const [name, setName] = useState(account.name);
     const [email, setEmail] = useState(account.email);
     const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
@@ -271,18 +273,17 @@ export default function SettingsAccount({
                         label="GitHub"
                         hint={
                             account.github.connected
-                                ? `Signed in as ${account.github.username}`
+                                ? `Connected as ${account.github.username}`
                                 : 'Not connected yet'
                         }
                     >
-                        {/* TODO(real): GitHub OAuth is still a placeholder. */}
                         <a
-                            href="https://github.com/settings/applications"
-                            target="_blank"
-                            rel="noreferrer"
+                            href="/auth/github/redirect"
                             className={btnSecondary}
                         >
-                            Manage on GitHub
+                            {account.github.connected
+                                ? 'Reconnect'
+                                : 'Connect GitHub'}
                         </a>
                     </Row>
                 </Section>

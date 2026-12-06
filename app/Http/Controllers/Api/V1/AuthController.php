@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Auth\IssueVerificationCode;
 use App\Http\Requests\Api\V1\VerifyEmailRequest;
-use App\Support\Mock;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Register / login live in Fortify (/register, /login). This controller only
- * handles the session logout, the 6-digit email code, and GitHub placeholders.
+ * handles the session logout, and the 6-digit email code.
  */
 class AuthController extends ApiController
 {
@@ -67,17 +66,5 @@ class AuthController extends ApiController
         }
 
         return $this->noContent();
-    }
-
-    public function githubRedirect(): JsonResponse
-    {
-        // TODO(real): Socialite::driver('github')->redirect().
-        return $this->ok(['redirect_url' => 'https://github.com/login/oauth/authorize?client_id=mock&scope=read:user,user:email']);
-    }
-
-    public function githubCallback(): JsonResponse
-    {
-        // TODO(real): Socialite user, find or create, log in.
-        return $this->ok(Mock::user(), ['next' => 'workspace']);
     }
 }

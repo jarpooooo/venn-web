@@ -159,6 +159,12 @@ const scenarios = [
         user: 'unverified@qa.test',
         path: '/projects',
     },
+    {
+        name: 'import-github',
+        user: seeded.email,
+        path: '/projects/new?source=github',
+    },
+    { name: 'monitor-url', user: seeded.email, path: '/projects/new' },
     { name: 'start', user: 'empty@qa.test', path: '/start' },
     { name: 'workspace', user: 'empty@qa.test', path: '/workspace' },
     { name: 'projects-empty', user: 'empty@qa.test', path: '/projects' },

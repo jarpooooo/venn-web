@@ -10,12 +10,12 @@ import { cn } from '@/lib/utils';
 import { ago } from '@/types/console';
 import { VerifyBanner } from '@/components/venn/verify-banner';
 
-// MOCK: the repo list is sample data until GitHub OAuth exists (Mock::repos).
 type Repo = {
     name: string;
     owner: string;
     full_name: string;
     language: string;
+    default_branch: string;
     updated_at: string;
     supported: boolean;
     imported: boolean;
@@ -24,7 +24,13 @@ type Repo = {
 type Source = 'github' | 'url';
 
 /** /projects/new: W11g Monitor a URL (+ W11j/W11k errors), W11f Import from GitHub. */
-export default function NewProject({ repos }: { repos: Repo[] }) {
+export default function NewProject({
+    repos,
+    githubConnected,
+}: {
+    repos: Repo[];
+    githubConnected: boolean;
+}) {
     const { url } = usePage();
     const source: Source =
         new URLSearchParams(url.split('?')[1] ?? '').get('source') === 'github'
@@ -58,7 +64,11 @@ export default function NewProject({ repos }: { repos: Repo[] }) {
                 </Banner>
             )}
             {source === 'github' ? (
-                <ImportFromGithub disabled={full} repos={repos} />
+                <ImportFromGithub
+                    disabled={full}
+                    repos={repos}
+                    connected={githubConnected}
+                />
             ) : (
                 <MonitorUrl disabled={full} />
             )}
@@ -393,9 +403,11 @@ function SourceCard({
 function ImportFromGithub({
     disabled,
     repos,
+    connected,
 }: {
     disabled: boolean;
     repos: Repo[];
+    connected: boolean;
 }) {
     const [query, setQuery] = useState('');
     const [importing, setImporting] = useState<string | null>(null);
@@ -417,7 +429,7 @@ function ImportFromGithub({
             source: 'github',
             name: r.name,
             repo: `${r.owner}/${r.name}`,
-            branch: 'main',
+            branch: r.default_branch,
             environment: 'production',
         })
             .then((res) => {
@@ -449,8 +461,7 @@ function ImportFromGithub({
                 <p className="mt-2 max-w-[640px] text-body text-text-body">
                     Pick a public repo. Venn detects the build command, and you
                     can change it before the first deploy. JavaScript and static
-                    sites only. GitHub sign-in is not ready yet, so this list is
-                    sample repos.
+                    sites only.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -475,9 +486,22 @@ function ImportFromGithub({
                 </div>
 
                 <ul className="mt-4 overflow-hidden rounded-card border border-line bg-surface">
-                    {shown.length === 0 && (
+                    {!connected && (
+                        <li className="flex flex-col items-center gap-3 px-5 py-8 text-center text-body text-text-muted">
+                            Connect GitHub to see your public repositories.
+                            <a
+                                href="/auth/github/redirect"
+                                className="inline-flex h-8 items-center rounded-control bg-brand px-3 text-small font-semibold text-brand-fg hover:opacity-90"
+                            >
+                                Connect GitHub
+                            </a>
+                        </li>
+                    )}
+                    {connected && shown.length === 0 && (
                         <li className="px-5 py-8 text-center text-body text-text-muted">
-                            No repositories match &ldquo;{query}&rdquo;.
+                            {query
+                                ? `No repositories match “${query}”.`
+                                : 'No public repositories found on your GitHub account.'}
                         </li>
                     )}
                     {shown.map((r) => (
@@ -504,7 +528,7 @@ function ImportFromGithub({
                                 </span>
                             ) : !r.supported ? (
                                 <span
-                                    title="Venn deploys JavaScript and static sites only. GitHub sign-in is not ready yet, so this list is sample repos."
+                                    title="Venn deploys JavaScript and static sites only."
                                     className="rounded-control bg-surface-muted px-2 py-[3px] text-caption font-semibold text-text-muted"
                                 >
                                     Not supported
@@ -528,12 +552,12 @@ function ImportFromGithub({
                 <p className="mt-4 text-small text-text-muted">
                     Missing a repo? Only public repos show up.{' '}
                     <a
-                        href="https://github.com/settings/applications"
+                        href="https://github.com/new"
                         target="_blank"
                         rel="noreferrer"
                         className="font-semibold text-success underline"
                     >
-                        Adjust GitHub permissions
+                        Make a repo public on GitHub
                     </a>
                 </p>
             </div>

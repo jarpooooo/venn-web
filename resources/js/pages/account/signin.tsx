@@ -8,11 +8,12 @@ import {
     TextField,
 } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { toast } from 'sonner';
+import { useGithubNotice } from '@/lib/github-notice';
 import { isEmail } from '@/lib/validation';
 
 /** W06 Sign in + W06b error state. Real: Fortify POST /login. */
 export default function SignIn({ status }: { status?: string }) {
+    useGithubNotice();
     const form = useForm({ email: '', password: '', remember: true });
     const [clientError, setClientError] = useState<string | null>(null);
 
@@ -65,12 +66,9 @@ export default function SignIn({ status }: { status?: string }) {
             )}
 
             <GithubButton
-                onClick={() =>
-                    // TODO(real): GitHub OAuth. Not built yet, so say so instead of faking it.
-                    toast(
-                        'GitHub sign-in is coming soon. Use your email for now.',
-                    )
-                }
+                onClick={() => {
+                    window.location.href = '/auth/github/redirect';
+                }}
             >
                 Continue with GitHub
             </GithubButton>

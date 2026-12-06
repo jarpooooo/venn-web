@@ -8,13 +8,14 @@ import {
     TextField,
 } from '@/components/venn/form';
 import VennAuthLayout from '@/layouts/venn/auth-layout';
-import { toast } from 'sonner';
+import { useGithubNotice } from '@/lib/github-notice';
 import { isEmail } from '@/lib/validation';
 
 type Errors = Partial<Record<'name' | 'email' | 'password', string>>;
 
 /** W07 Sign up. Posts to Fortify /register, which mails a 6-digit code. */
 export default function SignUp() {
+    useGithubNotice();
     const form = useForm({
         name: '',
         email: '',
@@ -78,12 +79,9 @@ export default function SignUp() {
             <Head title="Sign up" />
 
             <GithubButton
-                onClick={() =>
-                    // TODO(real): GitHub OAuth. Not built yet, so say so instead of faking it.
-                    toast(
-                        'GitHub sign-in is coming soon. Use your email for now.',
-                    )
-                }
+                onClick={() => {
+                    window.location.href = '/auth/github/redirect';
+                }}
             >
                 Sign up with GitHub
             </GithubButton>

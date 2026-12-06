@@ -19,8 +19,6 @@ Mostly mock API. Endpoints return fake data from `app/Support/Mock.php` (marked 
 | POST   | `/api/v1/auth/logout`                          | yes         |
 | POST   | `/api/v1/auth/verify-email`                    | yes         |
 | POST   | `/api/v1/auth/resend-code`                     | yes (1/min) |
-| GET    | `/api/v1/auth/github/redirect`                 | no          |
-| GET    | `/api/v1/auth/github/callback`                 | no          |
 | GET    | `/api/v1/me`                                   | yes         |
 | GET    | `/api/v1/workspaces`                           | yes         |
 | POST   | `/api/v1/workspaces`                           | yes         |
@@ -132,43 +130,9 @@ Real. Makes a new code (old one stops working) and mails it. Throttled to 1 requ
 
 Response `204` (no body)
 
-### GET /api/v1/auth/github/redirect
+### GitHub sign-in (web routes, not API)
 
-Placeholder. Real version will 302 to GitHub.
-
-Response `200`:
-
-```json
-{
-    "data": {
-        "redirect_url": "https://github.com/login/oauth/authorize?client_id=mock&scope=read:user,user:email"
-    },
-    "meta": {}
-}
-```
-
-### GET /api/v1/auth/github/callback
-
-Placeholder.
-
-Response `200`:
-
-```json
-{
-    "data": {
-        "id": "usr_k7d2m9",
-        "name": "Raka Pratama",
-        "email": "raka@venn.dev",
-        "avatar_url": null,
-        "verified": true,
-        "email_verified_at": "2026-11-08T09:30:00Z",
-        "created_at": "2026-11-06T09:30:00Z"
-    },
-    "meta": {
-        "next": "workspace"
-    }
-}
-```
+`GET /auth/github/redirect` sends the browser to GitHub with a `state`. `GET /auth/github/callback` checks the state, then signs in or creates the account (guest) or connects GitHub (signed in). It redirects to `/workspace`, or back to `/login?github=failed|unavailable` and `/settings/account?github=taken`. An existing account is linked only through a GitHub email GitHub marks verified.
 
 ### GET /api/v1/me
 
@@ -604,7 +568,7 @@ Response `200`:
 
 ### GET /api/v1/github/repos?search=
 
-Public repos only. Placeholder.
+Real. Public repos of the connected GitHub user (`users.github_username`), newest push first, read from GitHub's public API and cached for 1 minute. `supported` is true for JavaScript/static languages. `meta.connected` is `false` (and `data` empty) when GitHub is not connected.
 
 Response `200`:
 
@@ -618,6 +582,7 @@ Response `200`:
             "language": "TypeScript",
             "default_branch": "main",
             "updated_at": "2026-11-20T06:30:00Z",
+            "supported": true,
             "imported": true
         },
         {
@@ -640,31 +605,15 @@ Response `200`:
 
 ### GET /api/v1/github/repos/rakapratama/kasir-app/branches
 
-Placeholder.
+Real. Branches of a public repo, default branch first. `404` when the repo is missing or private.
 
 Response `200`:
 
 ```json
 {
     "data": [
-        {
-            "name": "main",
-            "default": true,
-            "last_commit": {
-                "sha": "8f3c2a1",
-                "message": "Fix navbar on small screens",
-                "committed_at": "2026-11-20T06:30:00Z"
-            }
-        },
-        {
-            "name": "dev",
-            "default": false,
-            "last_commit": {
-                "sha": "b71e9d0",
-                "message": "Add pricing section",
-                "committed_at": "2026-11-20T04:30:00Z"
-            }
-        }
+        { "name": "main", "default": true },
+        { "name": "dev", "default": false }
     ],
     "meta": {
         "repo": "rakapratama/kasir-app"

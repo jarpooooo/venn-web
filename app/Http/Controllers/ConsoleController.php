@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Monitoring\RunCheck;
+use App\Http\Controllers\Api\V1\GithubController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Resources\CheckResource;
 use App\Http\Resources\DeploymentResource;
@@ -13,8 +14,8 @@ use App\Models\Deployment;
 use App\Models\Incident;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\GitHub;
 use App\Services\WorkspaceLimits;
-use App\Support\Mock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -51,10 +52,12 @@ class ConsoleController extends Controller
             ->pluck('repo_full_name')->map(fn (string $r) => strtolower($r))->all();
 
         return Inertia::render('console/new-project', [
-            // MOCK: GitHub OAuth is not built; the list is sample data.
-            'repos' => collect(Mock::repos())
+            'repos' => collect($request->user()->github_username
+                ? GithubController::repoList(app(GitHub::class), $request->user()->github_username)
+                : [])
                 ->map(fn (array $r) => [...$r, 'imported' => in_array(strtolower($r['full_name']), $imported, true)])
                 ->values()->all(),
+            'githubConnected' => $request->user()->github_username !== null,
             'limits' => ['fast_check_projects' => WorkspaceLimits::FAST_CHECK_PROJECTS],
         ]);
     }

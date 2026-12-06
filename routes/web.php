@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GithubController;
 use App\Http\Controllers\ConsoleController;
 use App\Http\Controllers\ConsoleSettingsController;
 use App\Models\Project;
@@ -25,6 +26,10 @@ Route::inertia('/report', 'site/report')->name('report');
 
 // Sign in / sign up / reset / verify are Fortify routes (/login, /register,
 // /forgot-password, /reset-password, /email/verify) rendering the Venn pages.
+// GitHub OAuth (guests sign in, signed-in users connect)
+Route::get('/auth/github/redirect', [GithubController::class, 'redirect'])->name('github.redirect');
+Route::get('/auth/github/callback', [GithubController::class, 'callback'])->name('github.callback');
+
 Route::redirect('/signin', '/login')->name('account.signin');
 Route::redirect('/signup', '/register')->name('account.signup');
 Route::redirect('/verify', '/email/verify')->name('account.verify');

@@ -23,11 +23,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('health', HealthController::class)->name('health');
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:5,1')->name('reports.store');
 
-    // Register + login are Fortify routes (POST /register, POST /login), not API.
-    Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
-        Route::get('github/redirect', 'githubRedirect')->name('github.redirect');
-        Route::get('github/callback', 'githubCallback')->name('github.callback');
-    });
+    // Register + login are Fortify routes (POST /register, POST /login); GitHub OAuth is in routes/web.php.
 
     // Authenticated (Sanctum stateful session)
     Route::middleware('auth:sanctum')->group(function () {

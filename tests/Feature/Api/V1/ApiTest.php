@@ -31,11 +31,6 @@ it('reports health', function () {
     $this->getJson(api('health'))->assertOk()->assertExactJson(['data' => ['status' => 'ok'], 'meta' => []]);
 });
 
-it('handles github placeholders', function () {
-    $this->getJson(api('auth/github/redirect'))->assertOk()->assertJsonStructure(['data' => ['redirect_url']]);
-    $this->getJson(api('auth/github/callback'))->assertOk()->assertJsonStructure(['data' => ['id', 'email']]);
-});
-
 // ---- Auth required ----
 
 it('returns 401 with error envelope when unauthenticated', function (string $method, string $path) {
@@ -54,8 +49,6 @@ it('returns 200 with the right shape', function (string $path, array $structure)
     'projects' => ['projects?search=kasir', ['data' => [['id', 'name', 'source', 'state', 'url', 'last_check_at', 'monitoring']], 'meta' => ['total']]],
     'project' => ['projects/prj_a1b2c3', ['data' => ['id', 'name', 'state', 'monitoring' => ['alert_failed_checks', 'paused']]]],
     'overview' => ['projects/prj_d4e5f6/overview', ['data' => ['project', 'latest_deployment', 'recent_checks', 'recent_incidents']]],
-    'repos' => ['github/repos?search=recipe', ['data' => [['name', 'owner', 'language', 'updated_at', 'imported', 'supported']]]],
-    'branches' => ['github/repos/venn-demo/recipe-box/branches', ['data' => [['name', 'default']]]],
     'deployments' => ['deployments', ['data' => [['id', 'project', 'status', 'branch']], 'meta' => ['page']]],
     'project deployments' => ['projects/prj_a1b2c3/deployments', ['data' => [['id', 'status']]]],
     'deployment' => ['deployments/dpl_q1w2e3', ['data' => ['id', 'status', 'url']]],
