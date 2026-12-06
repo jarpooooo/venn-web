@@ -57,7 +57,7 @@ node tests/visual/qa.mjs
 - Deploy lewat satu akun Vercel milik Venn, alamat default `*.vercel.app`.
 - Deploy manual saja. Hanya repo GitHub publik. Hanya project JavaScript/static.
 - Monitoring untuk project Venn dan URL publik apa pun (alamat private/lokal ditolak).
-- Alert: di dalam app dan email.
+- Alert: di dalam app dan email. Setelah N cek gagal beruntun (default 3) incident dibuka dan email dikirim sekali; incident selesai sendiri saat cek sukses lagi.
 - Team = satu owner, belum ada undangan anggota.
 - Per workspace: 5 project, 10 deploy per hari (reset 00:00 UTC), 1 project dengan cek tiap 1 menit.
 - Email belum terverifikasi tidak bisa deploy atau import dari GitHub.
@@ -65,8 +65,6 @@ node tests/visual/qa.mjs
 ## Belum dikerjakan
 
 - Deploy ke Vercel sungguhan (sekarang deploy dibuat di database dan berhenti di status antrean).
-- Worker monitoring terjadwal (cek sekarang hanya jalan saat tombol "Check now" ditekan).
-- Email alert dari incident.
 - Menyimpan laporan dari halaman Report.
 - Sign in dengan GitHub (tombol masih "coming soon"), rollback sungguhan, domain custom.
 

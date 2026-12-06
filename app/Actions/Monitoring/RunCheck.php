@@ -16,6 +16,8 @@ class RunCheck
 {
     public const SLOW_MS = 1500;
 
+    public function __construct(private SyncIncident $syncIncident) {}
+
     /** Returns null when the project has no address yet (GitHub import never deployed). */
     public function __invoke(Project $project): ?Check
     {
@@ -41,6 +43,8 @@ class RunCheck
             'last_check_at' => $check->checked_at,
             'status' => ! $ok ? 'down' : ($ms !== null && $ms > self::SLOW_MS ? 'degraded' : 'healthy'),
         ]);
+
+        ($this->syncIncident)($project, $check);
 
         return $check;
     }
