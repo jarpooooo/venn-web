@@ -67,7 +67,6 @@ node tests/visual/qa.mjs
 ## Belum dikerjakan
 
 - Rollback instan Vercel (sekarang rollback membangun ulang commit lama) dan domain custom.
-- Pemantau error (Sentry dan sejenisnya): butuh paket baru, belum dipasang.
 - Tombol ganti workspace di sidebar (API `PUT /api/v1/me/workspace` sudah ada).
 - Tes browser otomatis di CI (QA visual masih manual).
 - GitHub login dan deploy belum dicoba lewat akun produksi sungguhan.
