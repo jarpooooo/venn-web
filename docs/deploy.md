@@ -52,7 +52,21 @@ Jangan pernah `migrate:fresh`, `migrate:reset` atau `db:wipe` di produksi.
 | Worker    | `php artisan queue:work --tries=1 --timeout=300` | deploy menggantung di "queued"                      |
 | Scheduler | cron: `* * * * * php artisan schedule:run`       | cek terjadwal, email alert, prune, watcher berhenti |
 
-Pakai Supervisor atau systemd untuk worker, supaya hidup lagi sendiri. Setelah deploy kode baru jalankan `php artisan queue:restart`.
+Pakai Supervisor atau systemd untuk worker, supaya hidup lagi sendiri. Contoh Supervisor (`/etc/supervisor/conf.d/venn-worker.conf`):
+
+```
+[program:venn-worker]
+command=php /var/www/venn/artisan queue:work --tries=1 --timeout=300 --max-time=3600
+directory=/var/www/venn
+user=www-data
+autostart=true
+autorestart=true
+stopwaitsecs=330
+stdout_logfile=/var/log/venn-worker.log
+```
+
+Scheduler cukup satu baris cron: `* * * * * www-data cd /var/www/venn && php artisan schedule:run >> /dev/null 2>&1`.
+ Setelah deploy kode baru jalankan `php artisan queue:restart`.
 
 Scheduler menjalankan: `monitoring:run` (tiap menit), `queue:watch-failed` (tiap jam), `model:prune` (03:00, hapus checks lebih dari 35 hari), `queue:prune-failed` (harian).
 
@@ -80,4 +94,5 @@ Scheduler menjalankan: `monitoring:run` (tiap menit), `queue:watch-failed` (tiap
 - **Deploy menggantung di "queued"**: worker mati. Hidupkan, lalu deploy lama yang macet akan jalan sendiri.
 - **Deploy "building" terlalu lama**: batas 15 menit, lalu otomatis gagal. Pengguna juga bisa menekan Cancel deploy.
 - **Semua cek "No response"**: periksa CA bundle PHP (`curl.cainfo`, `openssl.cafile` di php.ini) dan DNS keluar dari server.
-- **Batas akun Vercel**: akun Venn satu untuk semua pengguna. Cek batas project, deploy per hari, dan bandwidth paket Vercel yang dipakai. Batas Venn per workspace (5 project, 10 deploy/hari) ada di `WorkspaceLimits`.
+- **Batas akun Vercel (belum diverifikasi, cek sendiri di <https://vercel.com/docs/limits>)**: akun Venn sekarang satu akun personal, token tanpa team, dan API tidak menyebut paketnya. Dari ingatan saya paket Hobby dibatasi sekitar 100 deploy per hari untuk seluruh akun dan hanya untuk pemakaian non-komersial. Kalau benar, dengan batas Venn 10 deploy per hari per workspace, hanya sekitar 10 workspace yang bisa deploy penuh sehari, dan melayani pelanggan dari satu akun Hobby bisa melanggar syarat Vercel. Untuk pemakaian nyata, pakai paket Pro dan team, lalu isi `VERCEL_TEAM_ID`.
+- **Batas akun Vercel (lanjutan)**: akun Venn satu untuk semua pengguna. Cek batas project, deploy per hari, dan bandwidth paket Vercel yang dipakai. Batas Venn per workspace (5 project, 10 deploy/hari) ada di `WorkspaceLimits`.
