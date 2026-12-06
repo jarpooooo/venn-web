@@ -54,7 +54,7 @@ it('returns 200 with the right shape', function (string $path, array $structure)
     'deployment' => ['deployments/dpl_q1w2e3', ['data' => ['id', 'status', 'url']]],
     'logs' => ['deployments/dpl_q1w2e3/logs?level=error', ['data' => [['id', 'timestamp', 'level', 'message']]]],
     'checks' => ['projects/prj_d4e5f6/checks?range=7d', ['data' => [['id', 'checked_at', 'ok', 'status_code']], 'meta' => ['range']]],
-    'metrics' => ['projects/prj_d4e5f6/metrics?range=30d', ['data' => ['response_time', 'uptime', 'error_rate'], 'meta' => ['sample']]],
+    'metrics' => ['projects/prj_d4e5f6/metrics?range=30d', ['data' => ['response_time', 'uptime', 'error_rate'], 'meta' => ['checks']]],
     'runtimes' => ['runtimes', ['data' => [['project', 'runtime', 'version']]]],
     'usage' => ['usage', ['data' => ['projects' => ['used', 'limit'], 'deploys' => ['used', 'limit', 'resets_at'], 'fast_checks']]],
     'incidents' => ['incidents?status=open', ['data' => [['id', 'status', 'project']]]],

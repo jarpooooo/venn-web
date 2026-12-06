@@ -27,6 +27,7 @@ class ProjectResource extends JsonResource
             'source' => $this->source,
             'url' => $this->url,
             'repo' => $this->repo_full_name,
+            'node_version' => $this->node_version,
             'branch' => $this->branch,
             'environment' => $this->environment,
             'status' => $this->status,

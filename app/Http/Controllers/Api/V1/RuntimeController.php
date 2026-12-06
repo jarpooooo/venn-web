@@ -7,9 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Runtimes of the user's GitHub projects. MOCK: until Venn reads the repo
- * (.nvmrc / package.json engines), every project shows the default runtime,
- * marked meta.sample. TODO(real): detect from the repo on import.
+ * Runtimes of the user's GitHub projects. The version comes from package.json
+ * "engines" at the last deploy; without it Vercel's default is shown.
  */
 class RuntimeController extends ApiController
 {
@@ -22,11 +21,11 @@ class RuntimeController extends ApiController
             ->map(fn (Project $p) => [
                 'project' => ['id' => $p->public_id, 'name' => $p->name],
                 'runtime' => 'node',
-                'version' => '22.x',
-                'detected' => false,
+                'version' => $p->node_version ?? '22.x',
+                'detected' => $p->node_version !== null,
             ])
             ->all();
 
-        return $this->ok($items, ['sample' => true, 'default' => ['runtime' => 'node', 'version' => '22.x']]);
+        return $this->ok($items, ['default' => ['runtime' => 'node', 'version' => '22.x']]);
     }
 }

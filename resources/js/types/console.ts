@@ -38,6 +38,7 @@ export type ConsoleProject = {
     source: 'github' | 'url';
     url: string | null;
     repo: string | null;
+    node_version: string | null;
     branch: string | null;
     environment: 'production' | 'staging' | null;
     status: string;

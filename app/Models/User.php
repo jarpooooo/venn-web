@@ -36,7 +36,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'github_id', 'github_username', 'verification_code_hash', 'verification_expires_at'])]
+#[Fillable(['name', 'email', 'password', 'github_id', 'github_username', 'verification_code_hash', 'verification_expires_at', 'current_workspace_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'verification_code_hash'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -84,11 +84,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * The workspace the sidebar shows: the personal one, else the oldest.
-     * TODO: remember a chosen workspace in the session once switching exists.
+     * The workspace the sidebar shows: the one the user picked, else the
+     * personal one, else the oldest.
      */
     public function currentWorkspace(): ?Workspace
     {
+        if ($this->current_workspace_id && $chosen = $this->workspaces()->find($this->current_workspace_id)) {
+            return $chosen;
+        }
+
         return $this->workspaces()
             ->orderByRaw("type = 'personal' desc")
             ->oldest('id')

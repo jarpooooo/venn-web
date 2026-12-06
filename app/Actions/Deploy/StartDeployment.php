@@ -7,6 +7,7 @@ use App\Jobs\PollDeployment;
 use App\Models\Deployment;
 use App\Services\GitHub;
 use App\Services\Vercel;
+use App\Support\NodeRuntime;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -45,6 +46,9 @@ class StartDeployment
             foreach ($snapshot['files'] as $i => $file) {
                 $files[] = ['file' => $file['path'], 'sha' => $shas[$i], 'size' => strlen($file['contents'])];
             }
+
+            $package = collect($snapshot['files'])->firstWhere('path', 'package.json');
+            $project->update(['node_version' => NodeRuntime::fromPackageJson($package['contents'] ?? null)]);
 
             $name = $this->vercel->nameFor($project);
             $started = $this->vercel->createDeployment($name, $files);

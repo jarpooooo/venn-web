@@ -141,3 +141,18 @@ it('is scheduled every minute', function () {
 
     expect($events)->toHaveCount(1)->and($events->first()->expression)->toBe('* * * * *');
 });
+
+it('builds metrics from stored checks', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->for(Workspace::factory()->for($user, 'owner'))->create(['source' => 'url']);
+    $project->checks()->create(['ok' => true, 'status_code' => 200, 'response_ms' => 100, 'checked_at' => now()->subMinutes(10)]);
+    $project->checks()->create(['ok' => true, 'status_code' => 200, 'response_ms' => 300, 'checked_at' => now()->subMinutes(8)]);
+    $project->checks()->create(['ok' => false, 'status_code' => 502, 'response_ms' => null, 'checked_at' => now()->subMinutes(5)]);
+
+    $this->actingAs($user)->getJson("/api/v1/projects/{$project->public_id}/metrics?range=24h")
+        ->assertOk()
+        ->assertJsonPath('meta.checks', 3)
+        ->assertJsonPath('meta.avg_response_ms', 200)
+        ->assertJsonPath('meta.uptime', 66.67)
+        ->assertJsonPath('meta.error_rate', 33.33);
+});

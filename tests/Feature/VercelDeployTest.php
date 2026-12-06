@@ -296,3 +296,14 @@ it('still deletes the Venn project when Vercel fails', function () {
 
     expect(Project::count())->toBe(0);
 });
+
+it('reads the Node version from package.json engines', function (?string $engines, ?string $expected) {
+    Queue::fake();
+    $json = json_encode($engines === null ? ['name' => 'x'] : ['engines' => ['node' => $engines]]);
+    fakeGithubAndVercel(['index.html' => 'ok', 'package.json' => $json]);
+    $deployment = queuedDeployment();
+
+    app(StartDeployment::class)($deployment);
+
+    expect($deployment->project->fresh()->node_version)->toBe($expected);
+})->with([['20.x', '20.x'], ['>=18', '18.x'], ['^22.1.0', '22.x'], ['14', null], [null, null]]);

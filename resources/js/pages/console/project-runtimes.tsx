@@ -3,8 +3,8 @@ import VennAppLayout from '@/layouts/venn/app-layout';
 import type { ConsoleProject } from '@/types/console';
 
 /**
- * W14c Project runtimes. Detection from the repo is not built yet, so this
- * shows what Vercel will use by default and says so. TODO(real): read .nvmrc / engines.
+ * W14c Project runtimes. Shows the Node version from package.json
+ * "engines" (read at deploy), else Vercel's default.
  */
 export default function ProjectRuntimes({
     project,
@@ -23,8 +23,9 @@ export default function ProjectRuntimes({
             ) : (
                 <>
                     <p className="text-body text-text-body">
-                        Venn does not read the runtime from {project.repo} yet.
-                        Until it does, Vercel builds it with its defaults below.
+                        {project.node_version
+                            ? `${project.repo} asks for Node.js ${project.node_version} in package.json.`
+                            : `${project.repo} does not pin a Node version in package.json, so Vercel builds it with its defaults below.`}
                     </p>
                     <div className="mt-6 overflow-x-auto rounded-card border border-line bg-surface">
                         <table className="w-full min-w-[560px] text-left">
@@ -51,10 +52,13 @@ export default function ProjectRuntimes({
                                             {env}
                                         </td>
                                         <td className="font-mono text-small text-text-body">
-                                            Node.js 22
+                                            Node.js{' '}
+                                            {project.node_version ?? '22'}
                                         </td>
                                         <td className="text-small text-text-muted">
-                                            Vercel default
+                                            {project.node_version
+                                                ? 'package.json'
+                                                : 'Vercel default'}
                                         </td>
                                     </tr>
                                 ))}

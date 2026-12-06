@@ -123,7 +123,7 @@ class ConsoleController extends Controller
         ]);
     }
 
-    /** W11e (runtime detection is not built: sample, said so in the UI). */
+    /** W11e Runtimes (Node version read from package.json at deploy). */
     public function runtimes(Request $request): Response
     {
         return Inertia::render('console/runtimes', [

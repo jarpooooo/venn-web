@@ -36,6 +36,17 @@ class MeController extends ApiController
     }
 
     /** @return array<string, mixed> */
+    /** Switch the workspace the dashboard shows. */
+    public function switchWorkspace(Request $request): JsonResponse
+    {
+        $id = $request->validate(['workspace' => ['required', 'string']])['workspace'];
+        $workspace = $request->user()->workspaces()->where('public_id', $id)->firstOr(fn () => abort(404, 'Not found.'));
+
+        $request->user()->update(['current_workspace_id' => $workspace->id]);
+
+        return $this->ok(self::workspacePayload($workspace));
+    }
+
     public static function workspacePayload(Workspace $workspace): array
     {
         return [

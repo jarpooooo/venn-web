@@ -10,18 +10,16 @@ const DEFAULTS = [
     { label: 'Static sites', value: 'No build' },
 ];
 
-/**
- * W11e Runtimes. Projects are real; runtime detection is not built yet, so
- * every project shows the default and says so. TODO(real): read .nvmrc / engines.
- */
+/** W11e Runtimes. The version is read from package.json "engines" at deploy. */
 export default function Runtimes({ projects }: { projects: ConsoleProject[] }) {
     return (
         <VennAppLayout title="Runtimes">
             <Head title="Runtimes" />
 
             <p className="text-body text-text-body">
-                Runtimes your deployed projects use on Vercel. Venn does not
-                read them from your repo yet, so each project shows the default.
+                Runtimes your deployed projects use on Vercel. Venn reads the
+                Node version from package.json (&quot;engines&quot;) when you
+                deploy. Without it, Vercel&apos;s default applies.
             </p>
 
             <h2 className="mt-8 text-[15px] font-semibold">In use</h2>
@@ -65,14 +63,16 @@ export default function Runtimes({ projects }: { projects: ConsoleProject[] }) {
                                         </Link>
                                     </td>
                                     <td className="font-mono text-small text-text-body">
-                                        Node.js 22
+                                        Node.js {p.node_version ?? '22'}
                                     </td>
                                     <td className="text-small text-text-body">
                                         {p.repo}
                                     </td>
                                     <td>
                                         <span className="rounded-control bg-surface-muted px-2 py-[3px] text-caption font-semibold text-text-body">
-                                            Default, not detected
+                                            {p.node_version
+                                                ? 'From package.json'
+                                                : 'Default, not detected'}
                                         </span>
                                     </td>
                                 </tr>
