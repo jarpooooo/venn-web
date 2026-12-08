@@ -13,7 +13,16 @@ class Report extends Model
 
     protected static string $publicIdPrefix = 'rpt_';
 
-    protected $fillable = ['project_id', 'url', 'reason', 'details', 'email', 'status'];
+    /** @var list<string> */
+    public const STATUSES = ['received', 'in_review', 'dismissed', 'taken_down'];
+
+    protected $fillable = ['project_id', 'url', 'reason', 'details', 'email', 'status', 'review_note', 'reviewed_at'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['reviewed_at' => 'datetime'];
+    }
 
     /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo

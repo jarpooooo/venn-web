@@ -22,7 +22,7 @@ class Project extends Model
     protected $fillable = [
         'workspace_id', 'source', 'name', 'url', 'interval_minutes', 'status',
         'repo_full_name', 'branch', 'environment', 'vercel_project_id', 'node_version',
-        'alert_failed_checks', 'last_check_at', 'monitoring_paused_at',
+        'alert_failed_checks', 'last_check_at', 'monitoring_paused_at', 'suspended_at',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class Project extends Model
             'alert_failed_checks' => 'integer',
             'last_check_at' => 'datetime',
             'monitoring_paused_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 

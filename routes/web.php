@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\GithubController;
 use App\Http\Controllers\ConsoleController;
 use App\Http\Controllers\ConsoleSettingsController;
@@ -70,6 +71,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/account', [ConsoleSettingsController::class, 'account'])->name('console.settings.account');
     // Venn change password (saves through PUT /settings/password from routes/settings.php)
     Route::inertia('/settings/password', 'console/settings-password')->name('console.settings.password');
+});
+
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::redirect('/', '/admin/users');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{id}', [AdminController::class, 'user'])->name('user');
+    Route::get('/imports', [AdminController::class, 'imports'])->name('imports');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::get('/reports/{id}', [AdminController::class, 'report'])->name('report');
+    Route::post('/reports/{id}/review', [AdminController::class, 'markInReview'])->name('report.review');
+    Route::post('/reports/{id}/dismiss', [AdminController::class, 'dismiss'])->name('report.dismiss');
+    Route::post('/reports/{id}/take-down', [AdminController::class, 'takeDown'])->name('report.take-down');
+    Route::post('/reports/{id}/restore', [AdminController::class, 'restore'])->name('report.restore');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

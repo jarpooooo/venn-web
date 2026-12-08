@@ -76,7 +76,7 @@ class ProjectController extends ApiController
             $limits->changeInterval($model, (int) $data['interval_minutes']);
         }
 
-        if (array_key_exists('paused', $data)) {
+        if (array_key_exists('paused', $data) && $model->suspended_at === null) {
             $model->monitoring_paused_at = $data['paused'] ? ($model->monitoring_paused_at ?? now()) : null;
         }
 

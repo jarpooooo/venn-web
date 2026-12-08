@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
+ * @property bool $is_admin
  * @property string|null $password
  * @property string|null $github_id
  * @property string|null $github_username
@@ -54,6 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'verification_expires_at' => 'datetime',
@@ -69,6 +72,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         if (! $sent && app()->bound('session')) {
             session()->put('verification_mail_failed', true);
         }
+    }
+
+    /** Projects in the workspaces this user owns. @return HasManyThrough<Project, Workspace, $this> */
+    public function projects(): HasManyThrough
+    {
+        return $this->hasManyThrough(Project::class, Workspace::class, 'owner_id');
     }
 
     /** @return HasMany<Workspace, $this> */

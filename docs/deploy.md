@@ -66,7 +66,7 @@ stdout_logfile=/var/log/venn-worker.log
 ```
 
 Scheduler cukup satu baris cron: `* * * * * www-data cd /var/www/venn && php artisan schedule:run >> /dev/null 2>&1`.
- Setelah deploy kode baru jalankan `php artisan queue:restart`.
+Setelah deploy kode baru jalankan `php artisan queue:restart`.
 
 Scheduler menjalankan: `monitoring:run` (tiap menit), `queue:watch-failed` (tiap jam), `model:prune` (03:00, hapus checks lebih dari 35 hari), `queue:prune-failed` (harian).
 

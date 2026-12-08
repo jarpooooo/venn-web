@@ -48,6 +48,14 @@ class DeploymentController extends ApiController
             return response()->json(['message' => 'Verify your email to deploy.', 'errors' => (object) []], 403);
         }
 
+        if ($model->suspended_at !== null) {
+            return response()->json([
+                'message' => 'This project is suspended. You cannot deploy it.',
+                'errors' => (object) [],
+                'code' => 'suspended',
+            ], 422);
+        }
+
         if ($model->source !== 'github') {
             return response()->json([
                 'message' => 'This project only monitors a URL. There is nothing to deploy.',

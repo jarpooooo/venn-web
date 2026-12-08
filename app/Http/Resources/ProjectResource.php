@@ -44,12 +44,17 @@ class ProjectResource extends JsonResource
                 ? $this->url
                 : ($this->relationLoaded('liveDeployment') ? $this->liveDeployment?->url : $this->liveDeployment()->value('url')),
             'latest_deployment' => $latest ? (new DeploymentResource($latest))->resolve($request) : null,
+            'suspended_at' => $this->suspended_at?->toIso8601ZuluString(),
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];
     }
 
     private function state(): string
     {
+        if ($this->suspended_at !== null) {
+            return 'suspended';
+        }
+
         if ($this->monitoring_paused_at !== null) {
             return 'paused';
         }

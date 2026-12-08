@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Resources\ProjectResource;
 use App\Models\Incident;
 use App\Models\Project;
+use App\Models\Report;
 use App\Services\WorkspaceLimits;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,6 +46,10 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => fn () => $this->auth($request),
             'console' => fn () => $this->console($request),
+            'admin' => fn () => $request->user()?->is_admin
+                ? ['openReports' => Report::whereIn('status', ['received', 'in_review'])->count()]
+                : null,
+            'flash' => fn () => ['status' => $request->session()->get('status')],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -69,6 +74,7 @@ class HandleInertiaRequests extends Middleware
             'user' => [
                 ...MeController::userPayload($user),
                 'avatar' => null,
+                'is_admin' => $user->is_admin,
             ],
             'workspace' => $workspace ? MeController::workspacePayload($workspace) : null,
         ];
