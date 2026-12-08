@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Banner } from '@/components/venn/banner';
 import { Icon } from '@/components/venn/icon';
 import { DeployStatus, ProjectStateDot } from '@/components/venn/status';
 import VennAppLayout from '@/layouts/venn/app-layout';
@@ -50,6 +51,14 @@ export default function ProjectOverview({
     return (
         <VennAppLayout title="Project overview" project={project}>
             <Head title={`${project.name} · Overview`} />
+
+            {project.suspended_at && (
+                <Banner icon="warn" title="This project is suspended.">
+                    Venn took it down after a report. Checks and deploys are
+                    off. If you think this is a mistake, contact us from the
+                    Contact page and mention the project name.
+                </Banner>
+            )}
 
             <section
                 aria-labelledby="prod-h"

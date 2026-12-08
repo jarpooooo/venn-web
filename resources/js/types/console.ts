@@ -3,6 +3,7 @@
 export type ProjectState =
     | 'pending'
     | 'paused'
+    | 'suspended'
     | 'never_deployed'
     | 'healthy'
     | 'degraded'
@@ -53,6 +54,8 @@ export type ConsoleProject = {
     live_url: string | null;
     deployments_count?: number;
     latest_deployment: ConsoleDeployment | null;
+    /** Set when Venn took the project down after an abuse report. */
+    suspended_at: string | null;
     created_at: string;
 };
 

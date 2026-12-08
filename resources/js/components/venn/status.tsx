@@ -16,6 +16,7 @@ const tone: Record<Tone, { chip: string; dot: string }> = {
 const stateMap: Record<ProjectState, [string, Tone, boolean]> = {
     pending: ['First check pending', 'idle', true],
     paused: ['Paused', 'idle', false],
+    suspended: ['Suspended', 'down', false],
     never_deployed: ['Not deployed yet', 'idle', false],
     healthy: ['Live', 'live', false],
     degraded: ['Slow', 'slow', false],

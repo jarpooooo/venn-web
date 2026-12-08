@@ -299,6 +299,18 @@ function SidebarContent({
                     />
                 ))}
 
+                {user?.is_admin && (
+                    <NavItem
+                        drawer={drawer}
+                        item={{
+                            href: '/admin/users',
+                            label: 'Admin panel',
+                            icon: 'flag',
+                        }}
+                        onNavigate={onNavigate}
+                    />
+                )}
+
                 <Link
                     href="/settings/account"
                     onClick={onNavigate}
